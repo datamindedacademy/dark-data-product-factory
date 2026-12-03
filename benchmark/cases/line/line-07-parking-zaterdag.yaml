@@ -1,0 +1,10 @@
+id: line-07-parking-zaterdag
+stage: line
+question: Hoe vol zat parking Ladeuze en parking Bruul gemiddeld op zaterdag in juni 2025 tussen 12 en 18 uur?
+answer: Ladeuze 0.6115 and Bruul 0.7013 mean occupancy (1 minus free places over capacity, local hours 12 to 17). The parking feed is UTC. Ladeuze had 500 places in June 2025 because of works, so the capacity of that day is used and not today's 800.
+tags: [parking]
+grading:
+  type: number
+  values:
+    Ladeuze: 0.6115
+    Bruul: 0.7013

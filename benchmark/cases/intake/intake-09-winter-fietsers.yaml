@@ -1,0 +1,13 @@
+id: intake-09-winter-fietsers
+stage: intake
+description: Telraam in winter. Dark hours, uptime and days with a gap all change the count, and the spec has to say what it did.
+input:
+  issue: issues/winter-fietsers.md
+expected:
+  status: ready
+  questions: [Q1, Q2]
+  mentions:
+    - {id: uptime, any: [uptime]}
+    - {id: timezone, any: [utc, europe/brussels, local time]}
+    - {id: night, any: [night, dark]}
+    - {id: gap, any: [every hour, all 12, complete day, full day, missing hour, gap]}

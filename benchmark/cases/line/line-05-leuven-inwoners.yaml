@@ -1,0 +1,8 @@
+id: line-05-leuven-inwoners
+stage: line
+question: Hoeveel mensen woonden er op 1 januari 2024 in heel Leuven?
+answer: 121867 residents, the Statbel total of 104009 (including the sector that is not a neighbourhood, 24062ZZZZ) plus 17858 student rooms that counted on 1 January 2024. Studios are not added.
+tags: [residents]
+grading:
+  type: number
+  value: 121867

@@ -1,0 +1,10 @@
+id: line-04-meldingen-werkdagen
+stage: line
+question: Hoeveel werkdagen duurde het gemiddeld om een melding over fietspaden en een melding over graffiti op te lossen, voor meldingen van inwoners die in juli 2025 binnenkwamen?
+answer: fietspad 5.7857 and graffiti 11.0312 working days. Wijkploeg is left out, repeats within 3 days (same category and sector) are dropped, reports not solved yet are left out, and the day of the report doesn't count. Working days are Monday to Friday without public holidays, and without 11 July, because the crews are off (calendar days would give 8.6 and 16.7, and keeping 11 July 5.96 and 11.22).
+tags: [meldingen, werkdagen]
+grading:
+  type: number
+  values:
+    fietspad: 5.7857
+    graffiti: 11.0312
