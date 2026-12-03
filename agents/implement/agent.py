@@ -37,9 +37,9 @@ def check_answers_tool(workspace):
 def build(workspace):
     return base_agent(
         workspace,
-        # Who the agent is and how it works: which tables to trust, how to join them, what to check
-        # before answering (is every day counted once? do the totals add up?).
-        instructions=(HERE / "instructions.md").read_text(),
+        # Who the agent is and what to check before answering, then the city's rules from agents/rules.md,
+        # which intake and review read too.
+        instructions=(HERE / "instructions.md").read_text() + "\n\n" + (HERE.parent / "rules.md").read_text(),
         # skills=[HERE / "skills" / "leuven-data"],    # a folder with a SKILL.md (name + description on top)
         tools=[check_answers_tool(workspace)],           # functions, Agno toolkits or MCP servers (docs)
         # effort="low",                                  # let the model reason first: low, medium or high
