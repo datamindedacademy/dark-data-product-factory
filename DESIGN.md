@@ -34,6 +34,20 @@ labelling as above.
 `build()` seeds `specs/`, `sql/`, `reference/` into every workspace. Tool `run_fietsers_reference()`
 runs the copied script and writes `output/answers.json` for fietsers-shaped specs.
 
+## Intake
+
+`build()` seeds `specs/` into every workspace. Practice products:
+
+- **Fietsers:** `write_fietsers_spec()` + `factory/fietsers_spec.py` (`specs/telraam.md`, `calendars.md`).
+- **Parkeren:** `write_parkeren_spec()` + `factory/parkeren_spec.py` (`specs/parking.md` — UTC/local,
+  `parking_capaciteit` / `geldig_vanaf`, vol **95%**, 6h frozen feed).
+
+`check_spec_keywords()` picks mention groups from the issue (fietsers, parkeren, buurten, or
+infeasible parking-kosten / nachtlawaai).
+
+- **Buurten:** `write_buurten_spec()` + `factory/buurten_spec.py` (`neighborhoods-residents.md`, koten, 500, ZZZZ).
+- **Infeasible:** `write_parking_kosten_spec()` / `write_nachtlawaai_spec()` in `factory/infeasible_spec.py`.
+
 ## Next
 
-Intake: inline the same rule text into generated `spec.json` (see `intake-01-fietsers` mentions).
+Full `factory line` on fietsers; implement-02-parkeren; intake buurten.

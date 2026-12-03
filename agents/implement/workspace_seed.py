@@ -6,15 +6,14 @@ import shutil
 from pathlib import Path
 
 from factory import paths
+from factory.workspace_specs import copy_specs
 
 HERE = Path(__file__).resolve().parent
 
 
 def seed(workspace: Path) -> None:
     """Specs, reference SQL, and fietsers oracle script (readable inside the workspace guard)."""
-    specs_src = paths.ROOT / "specs"
-    if specs_src.is_dir():
-        shutil.copytree(specs_src, workspace / "specs", dirs_exist_ok=True)
+    copy_specs(workspace)
 
     sql_src = HERE / "sql" / "fietsers.sql"
     if sql_src.is_file():
