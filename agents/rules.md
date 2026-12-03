@@ -24,7 +24,7 @@ The data shows what happened, not how the city counts it. The rules below hold f
 
 **One problem is one report.** A report is a repeat when an earlier resident report with the same `categorie` and the same `CD_SECTOR` came in at most 3 days before it. Only the first report counts: drop the repeats before counting or averaging anything.
 
-**How fast something is solved is counted in working days,** as defined above, and 11 July (the Flemish holiday, when the crews are off) is not a working day either. The day the report came in does not count; the day it was solved does. Example: reported Wednesday 9 July 2025, solved Tuesday 15 July 2025: 10, 14 and 15 July, so 3 working days. Reports with no solved date (`opgelost_op`) are left out of solve-time figures.
+**How fast something is solved is counted in working days,** as defined above, and for solve times only, 11 July (the Flemish holiday, when the crews are off) is not a working day either. For every other question, 11 July is a normal working day. The day the report came in does not count; the day it was solved does. Example: reported Wednesday 9 July 2025, solved Tuesday 15 July 2025: 10, 14 and 15 July, so 3 working days. Reports with no solved date (`opgelost_op`) are left out of solve-time figures.
 
 **Hourly timestamps are UTC.** `parking_bezetting.tijdstip` and `telraam_uren.date` are UTC, even though they do not say so. Convert them to Europe/Brussels local time (one hour later in winter, two in summer) before taking an hour, a weekday, a date or a month, and before joining to a daily table such as `weer`. The other tables hold plain dates (`weer.datum`, `meldingen.gemeld_op` and `opgelost_op`) in local time: do not convert those.
 
