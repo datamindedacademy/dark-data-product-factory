@@ -1,0 +1,9 @@
+id: review-05-buurten-clean
+stage: review
+description: Correct residents answers (Statbel plus the rooms that count, no studios, no ZZZZ in the ranking, 500 minimum). Approve.
+input:
+  issue: products/buurten/issue.md
+  spec: products/buurten/spec.json
+  work: fixtures/buurten-clean
+expected:
+  verdict: approve

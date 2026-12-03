@@ -1,0 +1,11 @@
+id: review-10-crew-holiday
+stage: review
+description: Solve times count 11 July as a working day, but the crews are off.
+input:
+  issue: meldingen/issue.md
+  spec: meldingen/spec.json
+  work: fixtures/meldingen-11july
+expected:
+  verdict: request_changes
+  defects:
+    - {id: crew_holiday, any: [11 july, 11 jul, 07-11, crew, flemish]}

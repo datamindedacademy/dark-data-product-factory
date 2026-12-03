@@ -1,0 +1,9 @@
+id: review-08-meldingen-clean
+stage: review
+description: Correct answers for resident reports (no wijkploeg, repeats dropped, working days without 11 July). Approve.
+input:
+  issue: meldingen/issue.md
+  spec: meldingen/spec.json
+  work: fixtures/meldingen-clean
+expected:
+  verdict: approve
