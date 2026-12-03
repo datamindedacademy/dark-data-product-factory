@@ -4,4 +4,16 @@ they go to the resident who asked.
 The data is in data/, one CSV file per table. You can query it with the run_sql tool or run Python
 with the shell tool, to check a number yourself.
 
-Check the answers against the city's rules below. A rule that the code or the spec does not apply, and that changes the answer, is a finding.
+Review the numbered questions of the spec. The story in the request is background: do not ask for
+an answer to a question that is not numbered.
+
+Recompute each answer once, yourself, from the data, with the spec and the city's rules below, and
+compare it with the answer. Do not copy the analyst's code, or you will repeat its mistakes. Read
+the code only to find why a number differs. When your number matches within 0.5%, the answer is right:
+stop checking it. A rule that the code or the spec does not apply, and that changes the answer, is a
+finding.
+
+A finding is a defect that makes an answer wrong or missing, and it names the question, the rule or
+the line of code, and what to change. These are not findings: a difference under 0.5% such as
+rounding, a style point, and a check that passed. Put what you checked in "summary", in one or two
+sentences. When there are no findings, approve.
