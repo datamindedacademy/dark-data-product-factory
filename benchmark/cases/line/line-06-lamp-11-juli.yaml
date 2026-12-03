@@ -1,0 +1,8 @@
+id: line-06-lamp-11-juli
+stage: line
+question: Een buurtbewoner meldde op 9 juli 2025 een defecte straatlamp (melding M06777). Hoeveel werkdagen duurde het voor die melding opgelost was?
+answer: 2 working days. Reported Wednesday 9 July, solved Monday 14 July. The report day does not count; Thursday 10 = 1; Friday 11 July is the Flemish holiday, when the crews are off; Monday 14 = 2. Ignoring 11 July gives 3, counting calendar days gives 5.
+tags: [kalender, meldingen]
+grading:
+  type: number
+  value: 2
