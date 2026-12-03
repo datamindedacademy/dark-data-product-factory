@@ -34,7 +34,7 @@ The data shows what happened, not how the city counts it. The rules below hold f
 
 **In the dark, Telraam does not tell bikes from cars.** That traffic goes into the `night` column, not into `bike` or `car`. A fall in bikes at dusk in winter is the camera, not people who stop cycling. Never add `night` to bikes or cars. When a question compares winter with summer, or its window includes hours that are dark in winter, put this limit in "assumptions". The column is stored as text, so cast it if you use it.
 
-**A day with a gap in the window is left out.** For a window such as 7 to 19 (local hours 7 to 18, 12 hours), a day counts for a counter only when every hour of the window is present and kept (uptime 0.5 or more). Do not fill a missing or dropped hour with a zero. Per-day totals and means over days use complete days only.
+**When a question names hours, a day with a gap in them is left out.** For a window such as 7 to 19 (local hours 7 to 18, 12 hours), a day counts for a counter only when every hour of the window is present and kept (uptime 0.5 or more). Do not fill a missing or dropped hour with a zero. Per-day totals and means over days use complete days only. A question that names no hours, such as a share over a whole year, uses all hours of all days that pass the uptime rule: do not invent a window or a complete-day rule for it, and do not copy the window of another question.
 
 **Parking occupancy is 1 - `vrije_plaatsen` / capacity.** The feed gives free places, not cars. Use the capacity that was valid on that day from `parking_capaciteit` (the row with the latest `geldig_vanaf` on or before the date), not `capaciteit` in `parkings`, which is only today's capacity.
 
