@@ -7,7 +7,9 @@ import shutil
 from pathlib import Path
 
 from factory import answers, competition, paths, workspace
+from factory.buurten_reference import compute_buurten_answers
 from factory.fietsers_reference import compute_fietsers_answers
+from factory.meldingen_reference import compute_meldingen_answers
 from factory.parkeren_reference import compute_parkeren_answers
 
 
@@ -38,6 +40,26 @@ def test_dbt_fietsers_governance_matches_reference(tmp_path: Path) -> None:
 def test_dbt_parkeren_governance_matches_reference(tmp_path: Path) -> None:
     expected = compute_parkeren_answers(paths.DATA)
     rebuilt = _rebuild_in_workspace("parkeren", tmp_path)
+    from_dbt = json.loads((rebuilt / "dbt_answers.json").read_text())
+    share, _detail = competition.governance(rebuilt, expected)
+    scored = answers.score(from_dbt, expected)
+    assert all(v == 1.0 for v in scored.values()), scored
+    assert share > 0.5
+
+
+def test_dbt_meldingen_governance_matches_reference(tmp_path: Path) -> None:
+    expected = compute_meldingen_answers(paths.DATA)
+    rebuilt = _rebuild_in_workspace("meldingen", tmp_path)
+    from_dbt = json.loads((rebuilt / "dbt_answers.json").read_text())
+    share, _detail = competition.governance(rebuilt, expected)
+    scored = answers.score(from_dbt, expected)
+    assert all(v == 1.0 for v in scored.values()), scored
+    assert share > 0.5
+
+
+def test_dbt_buurten_governance_matches_reference(tmp_path: Path) -> None:
+    expected = compute_buurten_answers(paths.DATA)
+    rebuilt = _rebuild_in_workspace("buurten", tmp_path)
     from_dbt = json.loads((rebuilt / "dbt_answers.json").read_text())
     share, _detail = competition.governance(rebuilt, expected)
     scored = answers.score(from_dbt, expected)

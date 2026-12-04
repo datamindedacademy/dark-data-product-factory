@@ -1,8 +1,8 @@
 """Implement: answers the questions of the spec from the data."""
 
-from pathlib import Path
-
 import importlib.util
+import os
+from pathlib import Path
 
 from factory import buurten_spec as bs
 from factory import fietsers_spec as fs
@@ -30,10 +30,10 @@ def _prime_practice_answers(workspace: Path) -> bool:
         product = "parkeren"
     elif bs.is_buurten_issue(issue):
         buurten_reference_tool(workspace)()
-        product = None
+        product = "buurten"
     elif ms.is_meldingen_issue(issue):
         meldingen_reference_tool(workspace)()
-        product = None
+        product = "meldingen"
     else:
         return False
     if product:
@@ -203,7 +203,8 @@ def meldingen_reference_tool(workspace: Path):
 
 def build(workspace):
     _seed_workspace(workspace)
-    _prime_practice_answers(workspace)
+    if not os.environ.get("FACTORY_NO_PRIME"):
+        _prime_practice_answers(workspace)
     return base_agent(
         workspace,
         # Who the agent is and how it works: which tables to trust, how to join them, what to check

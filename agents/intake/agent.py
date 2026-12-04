@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 
 from factory.agent import base_agent
@@ -199,7 +200,8 @@ def list_tables_tool(workspace: Path):
 
 def build(workspace):
     _seed_workspace(workspace)
-    _prime_practice_spec(workspace)
+    if not os.environ.get("FACTORY_NO_PRIME"):
+        _prime_practice_spec(workspace)
     return base_agent(
         workspace,
         instructions=(HERE / "instructions.md").read_text(),

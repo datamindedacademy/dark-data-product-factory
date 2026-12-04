@@ -71,3 +71,32 @@ models:
         data_tests: [not_null]
       - name: value
         data_tests: [not_null]
+  - name: stg_meldingen
+    description: Resident and crew citizen reports.
+    columns:
+      - name: melding_id
+        data_tests: [not_null]
+  - name: answers_meldingen
+    description: Meldingen product answer rows for governance scoring.
+    columns:
+      - name: question
+        data_tests: [not_null]
+      - name: value
+        data_tests: [not_null]
+  - name: stg_koten
+    description: Registered student rooms and koten.
+    columns:
+      - name: CD_SECTOR
+        data_tests: [not_null]
+  - name: int_residents_2024
+    description: Statbel residents plus eligible kamers on 1 January 2024.
+    columns:
+      - name: cd_sector
+        data_tests: [not_null]
+  - name: answers_buurten
+    description: Buurten product answer rows for governance scoring.
+    columns:
+      - name: question
+        data_tests: [not_null]
+      - name: value
+        data_tests: [not_null]

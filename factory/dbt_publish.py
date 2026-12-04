@@ -15,8 +15,10 @@ _IGNORE = shutil.ignore_patterns("target", "logs", "dbt_packages", "*.duckdb", "
 
 
 def detect_product(workspace: Path) -> str | None:
-    """Return fietsers or parkeren when the issue matches a practice product."""
+    """Return a practice product key when the issue text matches one."""
+    from factory import buurten_spec as bs
     from factory import fietsers_spec as fs
+    from factory import meldingen_spec as ms
     from factory import parkeren_spec as ps
 
     issue_path = workspace / "input" / "issue.md"
@@ -27,6 +29,10 @@ def detect_product(workspace: Path) -> str | None:
         return "fietsers"
     if ps.is_parkeren_issue(text):
         return "parkeren"
+    if bs.is_buurten_issue(text):
+        return "buurten"
+    if ms.is_meldingen_issue(text):
+        return "meldingen"
     return None
 
 
@@ -36,7 +42,7 @@ def publish_dbt(workspace: Path, product: str | None = None) -> str:
         return "error: agents/dbt not found"
     product = product or detect_product(workspace)
     if not product:
-        return "skip: not a fietsers or parkeren practice issue"
+        return "skip: not a known practice product issue"
     dest = workspace / competition.DBT
     if dest.exists():
         shutil.rmtree(dest)

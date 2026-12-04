@@ -1,0 +1,9 @@
+{
+  "benchmark/cases/line/line-03-diestsesteenweg.yaml": 1.0,
+  "benchmark/cases/line/line-04-bruul-vol.yaml": 1.0,
+  "benchmark/cases/line/line-05-brusselsestraat-droog.yaml": 1.0,
+  "benchmark/cases/line/line-06-zwerfvuil-2025.yaml": 0.0,
+  "benchmark/cases/line/line-07-verlichting-crew-dagen.yaml": 0.0,
+  "benchmark/cases/intake/intake-06-meldingen.yaml": 1.0,
+  "benchmark/cases/implement/implement-04-meldingen.yaml": 0.0
+}

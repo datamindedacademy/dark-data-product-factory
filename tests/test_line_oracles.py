@@ -39,6 +39,8 @@ def test_line_grading_values_match_references() -> None:
             assert abs(g["value"] - mean_weekday_bikes(DATA, "Brusselsestraat", weather="dry")) < 1e-6
         elif cid == "line-06-zwerfvuil-2025":
             assert g["value"] == meldingen["Q1"]["meldingen"]
+        elif cid == "line-07-verlichting-crew-dagen":
+            assert abs(g["value"] - meldingen["Q3"]["dagen"]) < 1e-9
         elif cid == "line-02-twee-buurten":
             vals = g["values"]
             assert vals["Redingen"] == residents_on(DATA, "REDINGEN")
