@@ -36,7 +36,7 @@ cost per run.
 4. **Review** (`agents/review/`): reviews only the numbered questions, recomputes once, and reports
    only real defects (not rounding under 0.5%).
 5. **20 new benchmark cases** under `benchmark/cases/`: 8 line cases (`line-03` to `line-10`),
-   5 intake cases (`intake-06` to `intake-10`, the last-numbered `intake-07` is in
+   5 intake cases (`intake-06` to `intake-10`; `intake-07` is in
    `benchmark/cases/extra/`) and 7 review cases (`review-05` to `review-11`, with fixtures).
 
 ## Things we learned (please read before changing the rules)
