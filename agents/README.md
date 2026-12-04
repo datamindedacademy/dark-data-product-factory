@@ -26,6 +26,14 @@ Start with one agent, the one that loses the most points, and change it where it
 
 When the agent stops improving, take the next one.
 
+**Practice priming.** Intake and implement may pre-write specs or answers for known practice
+products before the model runs. To benchmark the model on rules alone (closer to the final), set
+`FACTORY_NO_PRIME=1` on the same command line.
+
+**Benchmark points on a practice line run.** After adding cases under `benchmark/cases/`, run
+`factory ci check-cases` and record organisers' baseline scores in
+`benchmark/org-baseline-scores.json`, then `factory score --cases … --baseline …`.
+
 ## One round, start to finish
 
 Here is one round on intake, with a rule that's already public: the parking example in
