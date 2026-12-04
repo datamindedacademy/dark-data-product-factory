@@ -117,11 +117,12 @@ def query_models_tool(workspace: Path):
 def build_answers_tool(workspace: Path):
     def build_answers() -> str:
         """Build output/dbt/models/answers.sql with dbt (one row per number: question, key, value; key
-        '' for a question with one number), run its tests, and write output/answers.json from its rows.
+        '' for a question with one number) and every model it selects from, run their tests, and write
+        output/answers.json from its rows.
         Returns dbt's errors, or the answers and any problem with their shape."""
         from factory.answers import shape_problems, template
         ws = Path(workspace)
-        proc = _dbt(ws, "build", "--select", "answers")
+        proc = _dbt(ws, "build", "--select", "+answers")
         if proc.returncode != 0:
             return "dbt build failed:\n" + (_tail(proc) or (proc.stdout + proc.stderr)[-3000:])
         import duckdb
