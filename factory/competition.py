@@ -65,6 +65,9 @@ def rebuild(project: Path, out: Path, timeout: int = 900) -> str:
     shutil.copytree(project, ws / DBT, ignore=_NOT_SOURCE)
     dbt = [str(Path(sys.executable).with_name("dbt"))]
     where = ["--project-dir", str(DBT), "--profiles-dir", str(DBT)]
+    vars_path = project / "dbt_vars.json"
+    if vars_path.is_file():
+        where += ["--vars", vars_path.read_text()]
     try:
         build = subprocess.run([*dbt, "build", *where], cwd=ws, capture_output=True, text=True, timeout=timeout, check=False)
         (out / "rebuild.log").write_text(build.stdout[-20000:] + build.stderr[-5000:])

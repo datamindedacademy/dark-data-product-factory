@@ -22,8 +22,8 @@ Read `specs/telraam.md` and `specs/calendars.md`. Definitions must mention:
 - **UTC** / **local time** (timezone conversion)
 - **regen**: at least **1 mm**; droog 0 mm (Q3)
 
-When the issue matches the fietsers practice product, call **`write_fietsers_spec()`** then
-**`check_spec_keywords()`** before writing definitions by hand.
+When the issue matches the fietsers practice product, your **first** tool call must be
+**`write_fietsers_spec()`**, then **`check_spec_keywords()`**. Do not read specs/ or run_sql first.
 
 ## Parking / parkeren (Ladeuze, Q1–Q3)
 
@@ -34,7 +34,7 @@ Read `specs/parking.md`. Definitions must mention:
 - **vol** at **95%** (0.95) occupancy
 - 6-hour unchanged free-places runs excluded from the series
 
-Call **`write_parkeren_spec()`** then **`check_spec_keywords()`** for the parkeren practice product.
+**First** tool: **`write_parkeren_spec()`**, then **`check_spec_keywords()`** for the parkeren product.
 
 ## Buurten / residents (Naamsestraat-Noord, Q1–Q4)
 
@@ -44,7 +44,17 @@ Read `specs/neighborhoods-residents.md` and `specs/student-rooms.md`. Definition
 - **ZZZZ** / niet te lokaliseren sectors excluded from neighbourhood rankings
 - Growth rankings: only sectors with **≥ 500** residents in the **first** comparison year
 
-Call **`write_buurten_spec()`** then **`check_spec_keywords()`** for the buurten practice product.
+**First** tool: **`write_buurten_spec()`**, then **`check_spec_keywords()`** for the buurten product.
+
+## Meldingen / citizen reports (Q1–Q3)
+
+Read `specs/citizen-reports.md` and `specs/calendars.md` (crew working days). Definitions must mention:
+
+- `meldingen`, **exclude wijkploeg**
+- deduplication (**3 days**, first resident report)
+- **crew working days** for solve time
+
+**First** tool: **`write_meldingen_spec()`**, then **`check_spec_keywords()`**.
 
 ## Infeasible or needs clarification
 

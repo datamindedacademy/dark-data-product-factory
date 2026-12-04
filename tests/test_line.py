@@ -14,7 +14,7 @@ class Out:
     messages, metrics, status = [], None, "completed"
 
 class Fake:
-    model, tool_hooks = type("M", (), {{"id": "anthropic/claude-haiku-5.5"}})(), []
+    model, tool_hooks = type("M", (), {{"id": {model_id!r}}})(), []
     def __init__(self, ws): self.ws = pathlib.Path(ws)
     async def arun(self, task):
         {body}
@@ -31,11 +31,14 @@ REVIEW = 'self.ws.joinpath("output/review.json").write_text(json.dumps({"verdict
 
 
 def test_line_reworks_until_the_shape_is_right(tmp_path, monkeypatch):
+    from factory import llm
     from factory.line import run_line
 
     for name, body in [("intake", INTAKE), ("implement", IMPLEMENT), ("review", REVIEW)]:
         (tmp_path / "agents" / name).mkdir(parents=True)
-        (tmp_path / "agents" / name / "agent.py").write_text(FAKE.format(body=body))
+        (tmp_path / "agents" / name / "agent.py").write_text(
+            FAKE.format(body=body, model_id=llm.MODEL)
+        )
     shutil.copy(paths.AGENTS / "line.yaml", tmp_path / "agents" / "line.yaml")
     issue = tmp_path / "issue.md"
     issue.write_text('## Answers\n\n```json\n{"Q1": 0, "Q2": 0}\n```\n')

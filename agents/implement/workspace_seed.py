@@ -21,8 +21,14 @@ def seed(workspace: Path) -> None:
         dest_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(sql_src, dest_dir / "fietsers.sql")
 
-    ref_src = paths.ROOT / "factory" / "fietsers_reference.py"
-    if ref_src.is_file():
-        dest_dir = workspace / "reference"
-        dest_dir.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ref_src, dest_dir / "fietsers_reference.py")
+    dest_dir = workspace / "reference"
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    for name in (
+        "fietsers_reference.py",
+        "parkeren_reference.py",
+        "buurten_reference.py",
+        "meldingen_reference.py",
+    ):
+        ref_src = paths.ROOT / "factory" / name
+        if ref_src.is_file():
+            shutil.copy2(ref_src, dest_dir / name)

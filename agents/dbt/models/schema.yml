@@ -1,0 +1,73 @@
+version: 2
+
+models:
+  - name: stg_telraam_uren
+    description: Hourly Telraam counts from window counters.
+    columns:
+      - name: segment_id
+        data_tests: [not_null]
+  - name: stg_telraam_segmenten
+    description: Telraam segment to street mapping.
+    columns:
+      - name: segment_id
+        data_tests: [not_null]
+      - name: straat
+        data_tests: [not_null]
+  - name: stg_weer
+    description: Daily weather for Leuven.
+    columns:
+      - name: datum
+        data_tests: [not_null]
+  - name: int_fietsers_daily
+    description: Valid Telraam working days with daily bike and car totals.
+    columns:
+      - name: straat
+        data_tests: [not_null]
+      - name: d
+        data_tests: [not_null]
+  - name: int_fietsers_q2_share
+    description: Bike share of traffic per street in 2025.
+    columns:
+      - name: straat
+        data_tests: [not_null]
+  - name: answers_fietsers
+    description: Fietsers product answer rows for governance scoring.
+    columns:
+      - name: question
+        data_tests: [not_null]
+      - name: value
+        data_tests: [not_null]
+  - name: stg_parking_bezetting
+    description: Hourly parking free places feed.
+    columns:
+      - name: parking_id
+        data_tests: [not_null]
+  - name: stg_parkings
+    description: Parking lot names and current capacity metadata.
+    columns:
+      - name: parking_id
+        data_tests: [not_null]
+  - name: stg_parking_capaciteit
+    description: Capacity valid from dates per parking.
+    columns:
+      - name: parking_id
+        data_tests: [not_null]
+  - name: int_parking_base
+    description: Parking occupancy after capacity and frozen-feed rules.
+    columns:
+      - name: naam
+        data_tests: [not_null]
+  - name: answers_parkeren
+    description: Parkeren product answer rows for governance scoring.
+    columns:
+      - name: question
+        data_tests: [not_null]
+      - name: value
+        data_tests: [not_null]
+  - name: answers
+    description: Delivered answers model selected by dbt var product.
+    columns:
+      - name: question
+        data_tests: [not_null]
+      - name: value
+        data_tests: [not_null]

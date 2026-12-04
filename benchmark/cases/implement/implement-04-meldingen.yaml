@@ -1,0 +1,8 @@
+id: implement-04-meldingen
+stage: implement
+description: Answer meldingen questions from the reference rules.
+input:
+  issue: products/meldingen/issue.md
+  spec: products/meldingen/spec.json
+expected:
+  answers: products/meldingen/answers.json

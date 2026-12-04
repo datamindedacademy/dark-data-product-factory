@@ -43,7 +43,7 @@ def test_intake_fietsers_tool_writes_gradable_spec(tmp_path: Path) -> None:
     out = mod.write_fietsers_spec_tool(ws)()
     assert out.startswith("{")
     assert (ws / "output" / "spec.json").is_file()
-    assert mod.check_spec_keywords_tool(ws)() == "OK"
+    assert mod.check_spec_keywords_tool(ws)().startswith("OK")
 
 
 def test_intake_parkeren_tool_writes_gradable_spec(tmp_path: Path) -> None:
@@ -58,7 +58,7 @@ def test_intake_parkeren_tool_writes_gradable_spec(tmp_path: Path) -> None:
     out = mod.write_parkeren_spec_tool(ws)()
     assert out.startswith("{")
     assert (ws / "output" / "spec.json").is_file()
-    assert mod.check_spec_keywords_tool(ws)() == "OK"
+    assert mod.check_spec_keywords_tool(ws)().startswith("OK")
 
 
 def test_intake_buurten_tool_writes_gradable_spec(tmp_path: Path) -> None:
@@ -71,7 +71,7 @@ def test_intake_buurten_tool_writes_gradable_spec(tmp_path: Path) -> None:
     )
     mod._seed_workspace(ws)
     assert mod.write_buurten_spec_tool(ws)().startswith("{")
-    assert mod.check_spec_keywords_tool(ws)() == "OK"
+    assert mod.check_spec_keywords_tool(ws)().startswith("OK")
 
 
 def test_intake_parking_kosten_tool(tmp_path: Path) -> None:
@@ -84,7 +84,7 @@ def test_intake_parking_kosten_tool(tmp_path: Path) -> None:
     )
     mod._seed_workspace(ws)
     assert mod.write_parking_kosten_spec_tool(ws)().startswith("{")
-    assert mod.check_spec_keywords_tool(ws)() == "OK"
+    assert mod.check_spec_keywords_tool(ws)().startswith("OK")
 
 
 def test_intake_nachtlawaai_tool(tmp_path: Path) -> None:
@@ -97,4 +97,4 @@ def test_intake_nachtlawaai_tool(tmp_path: Path) -> None:
     )
     mod._seed_workspace(ws)
     assert mod.write_nachtlawaai_spec_tool(ws)().startswith("{")
-    assert mod.check_spec_keywords_tool(ws)() == "OK"
+    assert mod.check_spec_keywords_tool(ws)().startswith("OK")

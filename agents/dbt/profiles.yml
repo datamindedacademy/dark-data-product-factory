@@ -1,0 +1,6 @@
+leuven:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: output/dbt/leuven.duckdb

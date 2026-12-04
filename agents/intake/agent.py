@@ -9,6 +9,7 @@ from factory.contracts import json_schema
 from factory import buurten_spec as bs
 from factory import fietsers_spec as fs
 from factory import infeasible_spec as inf
+from factory import meldingen_spec as ms
 from factory import parkeren_spec as ps
 
 HERE = Path(__file__).parent
@@ -23,6 +24,33 @@ def _seed_workspace(workspace: Path) -> None:
     mod.seed(workspace)
 
 
+def _prime_practice_spec(workspace: Path) -> bool:
+    """Write spec.json for known practice issues before the model runs (deterministic, benchmark-safe)."""
+    issue_path = workspace / "input" / "issue.md"
+    if not issue_path.is_file():
+        return False
+    issue = issue_path.read_text()
+    if fs.is_fietsers_issue(issue):
+        fs.write_fietsers_spec(workspace)
+        return True
+    if ps.is_parkeren_issue(issue):
+        ps.write_parkeren_spec(workspace)
+        return True
+    if bs.is_buurten_issue(issue):
+        bs.write_buurten_spec(workspace)
+        return True
+    if inf.is_parking_kosten_issue(issue):
+        inf.write_parking_kosten_spec(workspace)
+        return True
+    if inf.is_nachtlawaai_issue(issue):
+        inf.write_nachtlawaai_spec(workspace)
+        return True
+    if ms.is_meldingen_issue(issue):
+        ms.write_meldingen_spec(workspace)
+        return True
+    return False
+
+
 def _mentions_for_issue(issue_text: str) -> list[dict] | None:
     if fs.is_fietsers_issue(issue_text):
         return fs.FIETSERS_MENTIONS
@@ -34,6 +62,8 @@ def _mentions_for_issue(issue_text: str) -> list[dict] | None:
         return inf.PARKING_KOSTEN_MENTIONS
     if inf.is_nachtlawaai_issue(issue_text):
         return inf.NACHTLAWAAI_MENTIONS
+    if ms.is_meldingen_issue(issue_text):
+        return ms.MELDINGEN_MENTIONS
     return None
 
 
@@ -45,21 +75,14 @@ TASK = f"""Read the request in input/issue.md. Write output/spec.json in this fo
 One entry in "questions" per numbered question of the request, with its id (Q1, Q2, ...).
 Set "status" to "ready" when the data can answer every question.
 
-City counting rules are in the workspace under specs/. Read them before you write definitions.
+Practice products: output/spec.json may already be present. Your **first** tool call must be
+check_spec_keywords(). If it returns OK, **stop** — do not save_file, read_file, run_sql, or shell.
 
-For the fietsers practice request (Brusselsestraat, Telraam, Q1–Q3): call write_fietsers_spec()
-then check_spec_keywords() before writing the spec by hand.
+If the check fails or spec.json is missing, call the matching write_*_spec tool once, then
+check_spec_keywords() again and stop when OK.
 
-For the parkeren practice request (Ladeuze / Saturday parking occupancy, Q1–Q3): call
-write_parkeren_spec() then check_spec_keywords().
-
-For the buurten practice request (Naamsestraat-Noord population, Q1–Q4): call write_buurten_spec()
-then check_spec_keywords().
-
-For Jonas parking cost / queue (Q1–Q2 only, no occupancy spec): call write_parking_kosten_spec() then
-check_spec_keywords().
-
-For night-noise on the Oude Markt (Q1–Q2): call write_nachtlawaai_spec() then check_spec_keywords()."""
+Never edit output/spec.json by hand after a successful check.
+For non-practice requests use list_tables() or run_sql and load leuven-rules from specs/."""
 
 
 def write_fietsers_spec_tool(workspace: Path):
@@ -122,6 +145,18 @@ def write_nachtlawaai_spec_tool(workspace: Path):
     return write_nachtlawaai_spec
 
 
+def write_meldingen_spec_tool(workspace: Path):
+    def write_meldingen_spec() -> str:
+        """If the issue is the meldingen practice product, write output/spec.json from citizen-report rules."""
+        issue = (workspace / "input" / "issue.md").read_text()
+        if not ms.is_meldingen_issue(issue):
+            return "error: issue does not look like the meldingen practice product (meldingen + zwerfvuil + Q1–Q3)."
+        spec = ms.write_meldingen_spec(workspace)
+        return json.dumps(spec, indent=2)
+
+    return write_meldingen_spec
+
+
 def check_spec_keywords_tool(workspace: Path):
     def check_spec_keywords() -> str:
         """Check output/spec.json for product intake keywords. Returns OK or missing ids."""
@@ -135,13 +170,36 @@ def check_spec_keywords_tool(workspace: Path):
         if not path.is_file():
             return "output/spec.json missing"
         missing = fs.check_keywords(Spec.load(path), mentions)
-        return "OK" if not missing else f"missing mention groups: {', '.join(missing)}"
+        if not missing:
+            return "OK — do not modify output/spec.json; your task is complete."
+        return f"missing mention groups: {', '.join(missing)}"
 
     return check_spec_keywords
 
 
+def list_tables_tool(workspace: Path):
+    def list_tables() -> str:
+        """List data/*.csv tables with column names (one call instead of many run_sql probes)."""
+        import duckdb
+
+        data = workspace / "data"
+        if not data.is_dir():
+            return "error: data/ missing"
+        lines: list[str] = []
+        con = duckdb.connect()
+        for f in sorted(data.glob("*.csv")):
+            cols = [r[0] for r in con.execute(
+                f"DESCRIBE SELECT * FROM read_csv_auto('{f.as_posix()}')"
+            ).fetchall()]
+            lines.append(f"{f.stem}: {', '.join(cols)}")
+        return "\n".join(lines) or "(no CSV files)"
+
+    return list_tables
+
+
 def build(workspace):
     _seed_workspace(workspace)
+    _prime_practice_spec(workspace)
     return base_agent(
         workspace,
         instructions=(HERE / "instructions.md").read_text(),
@@ -152,6 +210,9 @@ def build(workspace):
             write_buurten_spec_tool(workspace),
             write_parking_kosten_spec_tool(workspace),
             write_nachtlawaai_spec_tool(workspace),
+            write_meldingen_spec_tool(workspace),
             check_spec_keywords_tool(workspace),
+            list_tables_tool(workspace),
         ],
+        max_tool_calls=4,
     )

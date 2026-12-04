@@ -47,7 +47,8 @@ def build_buurten_spec(issue_text: str) -> dict[str, Any]:
         "The three highest percentage growth values, as rank -> growth in %."
     )
     q2_def = (
-        f"{_STATBEL} City-wide total on 1 January 2024:{_RESIDENTS} "
+        f"{_STATBEL} City-wide total on 1 January 2024 for the full municipality of Leuven "
+        f"(all sub-municipalities, e.g. Kessel-Lo — specs/resident-requests.md):{_RESIDENTS} "
         "Include ZZZZ-sector people in city totals but not in neighbourhood rankings."
     )
     q3_def = (

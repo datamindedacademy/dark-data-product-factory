@@ -7,22 +7,54 @@ from pathlib import Path
 
 import duckdb
 
-HOLIDAYS_2025 = (
-    "2025-01-01",
-    "2025-04-21",
-    "2025-05-01",
-    "2025-05-29",
-    "2025-06-09",
-    "2025-07-21",
-    "2025-08-15",
-    "2025-11-01",
-    "2025-11-11",
-    "2025-12-25",
-)
+from factory.calendars import holidays_sql
+from factory.timezone_local import local_ts_expr
 
 
-def _holiday_sql() -> str:
-    return ", ".join(f"DATE '{d}'" for d in HOLIDAYS_2025)
+def mean_weekday_bikes(
+    data_dir: Path,
+    street: str,
+    *,
+    weather: str | None = None,
+) -> float:
+    """Mean daily bikes on gewone werkdagen, hours 7–18; weather dry if set."""
+    telraam = (data_dir / "telraam_uren.csv").as_posix()
+    seg = (data_dir / "telraam_segmenten.csv").as_posix()
+    weer = (data_dir / "weer.csv").as_posix()
+    hol = holidays_sql()
+    ts = local_ts_expr("u.date")
+    con = duckdb.connect()
+    con.execute(f"""
+        CREATE TABLE uren AS SELECT * FROM read_csv('{telraam}');
+        CREATE TABLE seg AS SELECT * FROM read_csv('{seg}');
+        CREATE TABLE weer AS SELECT * FROM read_csv('{weer}');
+    """)
+    hour_lo, hour_hi = 7, 18
+    nh = hour_hi - hour_lo + 1
+    wfilter = ""
+    if weather == "dry":
+        wfilter = "AND w.neerslag_mm = 0"
+    row = con.execute(f"""
+        WITH hr AS (
+          SELECT cast({ts} as date) AS d, uptime, bike
+          FROM uren u JOIN seg s ON s.segment_id = u.segment_id
+          WHERE s.straat = '{street}' AND year({ts}) = 2025
+            AND hour({ts}) BETWEEN {hour_lo} AND {hour_hi}
+        ),
+        daily AS (
+          SELECT d, count(*) AS n, min(uptime) AS mu,
+            sum(CASE WHEN uptime >= 0.5 THEN bike ELSE 0 END) AS bikes
+          FROM hr GROUP BY d
+        ),
+        valid AS (
+          SELECT d.d, d.bikes, w.neerslag_mm FROM daily d
+          JOIN weer w ON w.datum = d.d
+          WHERE d.n = {nh} AND d.mu >= 0.5
+            AND dayofweek(d.d) BETWEEN 1 AND 5 AND d.d NOT IN ({hol}) {wfilter}
+        )
+        SELECT avg(bikes) FROM valid
+    """).fetchone()
+    return float(row[0])
 
 
 def compute_fietsers_answers(data_dir: Path) -> dict:
@@ -30,7 +62,7 @@ def compute_fietsers_answers(data_dir: Path) -> dict:
     telraam = (data_dir / "telraam_uren.csv").as_posix()
     seg = (data_dir / "telraam_segmenten.csv").as_posix()
     weer = (data_dir / "weer.csv").as_posix()
-    hol = _holiday_sql()
+    hol = holidays_sql()
     con = duckdb.connect()
     con.execute(f"""
         CREATE TABLE uren AS SELECT * FROM read_csv('{telraam}');
@@ -38,8 +70,7 @@ def compute_fietsers_answers(data_dir: Path) -> dict:
         CREATE TABLE weer AS SELECT * FROM read_csv('{weer}');
     """)
 
-    # Telraam timestamps are UTC without Z. This product oracle uses +1 h local labels (see DESIGN.md).
-    ts = "CAST(u.date AS TIMESTAMP) + INTERVAL '1 hour'"
+    ts = local_ts_expr("u.date")
     tz_date = f"CAST({ts} AS DATE)"
     tz_hour = f"hour({ts})"
     tz_year = f"year({ts})"

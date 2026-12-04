@@ -5,25 +5,25 @@
       "id": "Q1",
       "question": "Welke drie buurten van Leuven groeiden procentueel het snelst tussen 1 januari 2022 en 1 januari 2024?",
       "answer_format": "map rank 1..3 -> growth in %",
-      "definition": "From bevolking_<year> (Statbel, per statistical sector; pipe separator, area in hm² with a decimal comma). Residents per neighbourhood on 1 January 2022 and 1 January 2024. Growth = 100 * (2024 - 2022) / 2022. The three highest, as rank -> growth in %."
+      "definition": "From bevolking_<year> (Statbel, per statistical sector; pipe separator, area in hm\u00b2 with a decimal comma). Residents per neighbourhood on 1 January 2022 and 1 January 2024. Bewoners = Statbel population plus student koten/kamer from the housing register (specs/student-rooms.md: one person per eligible room, not double-counting studios in Statbel). Growth = 100 * (2024 - 2022) / 2022. For neighborhood rankings: exclude sectors whose code ends in ZZZZ (niet te lokaliseren \u2014 not a neighbourhood). Include only sectors with at least 500 residents in the first year (2022) of the comparison (specs/neighborhoods-residents.md). The three highest percentage growth values, as rank -> growth in %."
     },
     {
       "id": "Q2",
       "question": "Hoeveel mensen woonden er op 1 januari 2024 in Leuven?",
       "answer_format": "map inwoners -> count",
-      "definition": "From bevolking_<year> (Statbel, per statistical sector; pipe separator, area in hm² with a decimal comma). The residents of Leuven on 1 January 2024."
+      "definition": "From bevolking_<year> (Statbel, per statistical sector; pipe separator, area in hm\u00b2 with a decimal comma). City-wide total on 1 January 2024 for the full municipality of Leuven (all sub-municipalities, e.g. Kessel-Lo \u2014 specs/resident-requests.md): Bewoners = Statbel population plus student koten/kamer from the housing register (specs/student-rooms.md: one person per eligible room, not double-counting studios in Statbel). Include ZZZZ-sector people in city totals but not in neighbourhood rankings."
     },
     {
       "id": "Q3",
       "question": "Hoeveel mensen woonden er op 1 januari 2024 in de buurt Naamsestraat-Noord?",
       "answer_format": "map inwoners -> count",
-      "definition": "From bevolking_<year> (Statbel, per statistical sector; pipe separator, area in hm² with a decimal comma). The residents of neighbourhood LEUVEN NAAMSESTRAAT-NOORD (24062A41-) on 1 January 2024."
+      "definition": "From bevolking_<year> (Statbel, per statistical sector; pipe separator, area in hm\u00b2 with a decimal comma). The residents of neighbourhood LEUVEN NAAMSESTRAAT-NOORD (24062A41-) on 1 January 2024. Bewoners = Statbel population plus student koten/kamer from the housing register (specs/student-rooms.md: one person per eligible room, not double-counting studios in Statbel)."
     },
     {
       "id": "Q4",
-      "question": "Hoeveel inwoners per km² had de dichtst bevolkte buurt op 1 januari 2024?",
-      "answer_format": "map inwoners_per_km2 -> residents per km²",
-      "definition": "From bevolking_<year> (Statbel, per statistical sector; pipe separator, area in hm² with a decimal comma). Residents per km² per neighbourhood on 1 January 2024. The highest."
+      "question": "Hoeveel inwoners per km\u00b2 had de dichtst bevolkte buurt op 1 januari 2024?",
+      "answer_format": "map inwoners_per_km2 -> residents per km\u00b2",
+      "definition": "From bevolking_<year> (Statbel, per statistical sector; pipe separator, area in hm\u00b2 with a decimal comma). Residents per km\u00b2 per neighbourhood on 1 January 2024 (area hm\u00b2 -> km\u00b2). Bewoners = Statbel population plus student koten/kamer from the housing register (specs/student-rooms.md: one person per eligible room, not double-counting studios in Statbel). The highest density neighbourhood."
     }
   ],
   "assumptions": [],
