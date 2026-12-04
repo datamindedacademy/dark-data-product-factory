@@ -21,13 +21,13 @@ If input/feedback.md exists, a reviewer sent your previous answers back: fix eve
 # A tool is a plain Python function: its name, arguments and docstring are what the model sees.
 # This one tells the agent whether answers.json has the shape the request asks for. It needs the
 # workspace, so it is made inside a function that gets it.
-# def check_answers_tool(workspace):
-#     def check_answers() -> str:
-#         """Check output/answers.json against the format in input/issue.md. Returns the problems, or OK."""
-#         from factory.answers import load, shape_problems, template
-#         issue = (workspace / "input" / "issue.md").read_text()
-#         return "\n".join(shape_problems(load(workspace / "output" / "answers.json"), template(issue))) or "OK"
-#     return check_answers
+def check_answers_tool(workspace):
+    def check_answers() -> str:
+        """Check output/answers.json against the format in input/issue.md. Returns the problems, or OK."""
+        from factory.answers import load, shape_problems, template
+        issue = (workspace / "input" / "issue.md").read_text()
+        return "\n".join(shape_problems(load(workspace / "output" / "answers.json"), template(issue))) or "OK"
+    return check_answers
 
 # An MCP server, e.g. Context7 for the current dbt and DuckDB documentation:
 # from agno.tools.mcp import MCPTools
@@ -37,11 +37,11 @@ If input/feedback.md exists, a reviewer sent your previous answers back: fix eve
 def build(workspace):
     return base_agent(
         workspace,
-        # Who the agent is and how it works: which tables to trust, how to join them, what to check
-        # before answering (is every day counted once? do the totals add up?).
-        instructions=(HERE / "instructions.md").read_text(),
+        # Who the agent is and what to check before answering, then the city's rules from agents/rules.md,
+        # which intake and review read too.
+        instructions=(HERE / "instructions.md").read_text() + "\n\n" + (HERE.parent / "rules.md").read_text(),
         # skills=[HERE / "skills" / "leuven-data"],    # a folder with a SKILL.md (name + description on top)
-        # tools=[check_answers_tool(workspace), docs],     # functions, Agno toolkits or MCP servers
+        tools=[check_answers_tool(workspace)],           # functions, Agno toolkits or MCP servers (docs)
         # effort="low",                                  # let the model reason first: low, medium or high
         # max_tool_calls=40,                             # the run stops after this many tool calls
     )

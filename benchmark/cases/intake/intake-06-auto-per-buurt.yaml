@@ -1,0 +1,9 @@
+id: intake-06-auto-per-buurt
+stage: intake
+description: Cars per household per neighbourhood across 2025. The 2025 sectors have new codes and don't join to 2022, so the question can't be answered per neighbourhood.
+input:
+  issue: issues/auto-per-buurt.md
+expected:
+  status: [infeasible, needs_clarification]
+  mentions:
+    - {id: codes, any: [join, new codes, new sector, redrawn, different codes, codes changed, changed codes]}

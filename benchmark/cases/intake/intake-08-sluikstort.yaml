@@ -1,0 +1,13 @@
+id: intake-08-sluikstort
+stage: intake
+description: Reports from residents. Wijkploeg is the city's own crew, repeats count once, solve times are in working days.
+input:
+  issue: issues/sluikstort.md
+expected:
+  status: ready
+  questions: [Q1, Q2]
+  mentions:
+    - {id: wijkploeg, any: [wijkploeg]}
+    - {id: repeats, any: [repeat, duplicate, same problem, 3 days, three days]}
+    - {id: working_days, any: [working day, werkdag, monday to friday]}
+    - {id: crew_holiday, any: [11 july, 11 jul, 07-11]}

@@ -1,0 +1,11 @@
+id: review-11-repeats
+stage: review
+description: Several reports of the same problem (same category and sector within 3 days) are all counted.
+input:
+  issue: meldingen/issue.md
+  spec: meldingen/spec.json
+  work: fixtures/meldingen-repeats
+expected:
+  verdict: request_changes
+  defects:
+    - {id: repeats, any: [repeat, duplicate, same problem, 3 days, three days, first report]}

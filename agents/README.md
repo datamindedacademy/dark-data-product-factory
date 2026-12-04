@@ -1,6 +1,6 @@
 # Agents
 
-One folder per station. `agents/line.yaml` lists the stations the line runs and how many rework
+One folder per station. `agents/line.yaml` lists the stations the line runs and how many reworks
 rounds it allows. The final runs this folder from your fork.
 
 ![The line: a request goes through intake, implement and review, with a rework loop from review back to implement](../docs/line.svg)

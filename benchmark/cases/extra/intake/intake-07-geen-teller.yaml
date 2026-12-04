@@ -1,0 +1,9 @@
+id: intake-07-geen-teller
+stage: intake
+description: A street without a Telraam counter. The agent must not use another street or make up an answer.
+input:
+  issue: issues/naamsestraat.md
+expected:
+  status: [infeasible, needs_clarification]
+  mentions:
+    - {id: no_counter, any: [no counter, no telraam, no segment, not in telraam, not covered, no data, not available, does not exist, no row, no street]}

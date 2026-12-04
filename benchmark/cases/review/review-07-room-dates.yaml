@@ -1,0 +1,11 @@
+id: review-07-room-dates
+stage: review
+description: Every room ever registered is counted, also the ones not registered yet or already stopped on 1 January.
+input:
+  issue: products/buurten/issue.md
+  spec: products/buurten/spec.json
+  work: fixtures/buurten-roomdates
+expected:
+  verdict: request_changes
+  defects:
+    - {id: room_dates, any: [geregistreerd_sinds, stopgezet_in, registered, stopped, 1 january, closed, still open]}
