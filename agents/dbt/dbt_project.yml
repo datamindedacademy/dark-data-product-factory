@@ -1,0 +1,49 @@
+# The City of Leuven's data product: the city's rules as tested models.
+# Run from the workspace folder (the one with data/), as the organisers do:
+#   dbt build --project-dir output/dbt --profiles-dir output/dbt
+name: leuven
+version: "1.0.0"
+config-version: 2
+profile: leuven
+
+model-paths: [models]
+seed-paths: [seeds]
+macro-paths: [macros]
+test-paths: [tests]
+clean-targets: [target]
+
+vars:
+  # The calendar in dim_date. Wide enough for every date in the data (2024-2025) and for solve times
+  # that run into the next year. The holidays seed must cover the same years.
+  calendar_start: "2023-01-01"
+  calendar_end: "2026-12-31"
+
+  # The city's rules: the default of every rule macro (macros/rules/). A question with a requested
+  # rule passes its own value to the macro, e.g. day_rules(rain_min_mm=0.5), so the other questions
+  # keep these. Never change them for one request.
+  working_weekdays: [1, 2, 3, 4, 5]     # ISO weekdays of a working day: Monday to Friday
+  exclude_public_holidays: true         # a public holiday is not a working day
+  crew_days_off: ["07-11"]              # MM-DD: days off for the crews only (solve times of reports)
+  rain_min_mm: 1                        # a rainy day has at least this much rain
+  dry_max_mm: 0                         # a dry day has at most this much rain
+  telraam_min_uptime: 0.5               # a Telraam hour counts from this uptime on
+  count_student_rooms: true             # residents = Statbel + student rooms
+  student_room_types: ["kamer"]         # the room types added to Statbel (studios are already in it)
+  growth_min_residents: 500             # a growth ranking needs this many residents in the first year
+  repeat_window_days: 3                 # a report within this many days of the previous one is a repeat
+  exclude_crew_reports: true            # reports from the city's own crew (wijkploeg) are not counted
+  full_occupancy: 0.95                  # a parking is full from this occupancy on
+  frozen_min_rows: 7                    # this many equal rows in a row is a frozen feed (more than 6)
+  capacity_of_that_day: true            # occupancy uses the capacity valid on that day, not today's
+
+models:
+  leuven:
+    # Tables, not views: a view keeps the relative path to data/, a table does not need it later.
+    +materialized: table
+
+seeds:
+  leuven:
+    holidays:
+      +column_types:
+        holiday_date: date
+        holiday_name: varchar

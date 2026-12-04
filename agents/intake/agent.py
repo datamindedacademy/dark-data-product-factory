@@ -1,11 +1,14 @@
 """Intake: turns the request into a spec that says how to answer each question."""
 
+import sys
 from pathlib import Path
 
 from factory.agent import base_agent
 from factory.contracts import json_schema
 
 HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent))  # agents/, for the shared dbt_tools
+import dbt_tools  # noqa: E402
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/spec.json.
 TASK = f"""Read the request in input/issue.md. Write output/spec.json in this format:
@@ -40,12 +43,13 @@ def list_tables_tool(workspace):
 
 
 def build(workspace):
+    dbt_tools.prepare(workspace)  # copies agents/dbt to output/dbt and builds it
     return base_agent(
         workspace,
         # Who the agent is and how it works, then the city's rules from agents/rules.md, which review reads too.
         instructions=(HERE / "instructions.md").read_text() + "\n\n" + (HERE.parent / "rules.md").read_text(),
         # skills=[HERE / "skills" / "leuven-rules"],   # a folder with a SKILL.md (name + description on top)
-        tools=[list_tables_tool(workspace)],             # functions or Agno toolkits
+        tools=[list_tables_tool(workspace), dbt_tools.list_models_tool(workspace), dbt_tools.query_models_tool(workspace)],  # functions or Agno toolkits
         # effort="low",                                  # let the model reason first: low, medium or high
         # max_tool_calls=40,                             # the run stops after this many tool calls
     )

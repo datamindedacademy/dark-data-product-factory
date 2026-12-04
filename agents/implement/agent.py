@@ -1,17 +1,19 @@
 """Implement: answers the questions of the spec from the data."""
 
+import sys
 from pathlib import Path
 
 from factory.agent import base_agent
 
 HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent))  # agents/, for the shared dbt_tools
+import dbt_tools  # noqa: E402
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/answers.json.
-TASK = """Answer the questions in input/spec.json from the data in data/.
+TASK = """Answer the questions in input/spec.json from the dbt models in output/dbt.
 
-Write the code that computes the answers to output/analysis.py (Python with duckdb) or
-output/analysis.sql, run it, and write the answers to output/answers.json in the format the
-request asks for (input/issue.md, section "Answers").
+Write the answers as output/dbt/models/answers.sql, then call build_answers, which builds it and
+writes output/answers.json in the format the request asks for (input/issue.md, section "Answers").
 
 If input/feedback.md exists, a reviewer sent your previous answers back: fix every finding."""
 
@@ -35,13 +37,17 @@ def check_answers_tool(workspace):
 
 
 def build(workspace):
+    dbt_tools.prepare(workspace)  # copies agents/dbt to output/dbt and builds it
     return base_agent(
         workspace,
-        # Who the agent is and what to check before answering, then the city's rules from agents/rules.md,
-        # which intake and review read too.
-        instructions=(HERE / "instructions.md").read_text() + "\n\n" + (HERE.parent / "rules.md").read_text(),
+        # Who the agent is and what to check, the dbt project it answers from (the data rules are built
+        # into its models and macros), then how to read a question (agents/interpretation.md).
+        instructions="\n\n".join([(HERE / "instructions.md").read_text(),
+                                   dbt_tools.list_models_tool(workspace)(),
+                                   (HERE.parent / "interpretation.md").read_text()]),
         # skills=[HERE / "skills" / "leuven-data"],    # a folder with a SKILL.md (name + description on top)
-        tools=[check_answers_tool(workspace)],           # functions, Agno toolkits or MCP servers (docs)
+        tools=[dbt_tools.list_models_tool(workspace), dbt_tools.query_models_tool(workspace),
+               dbt_tools.build_answers_tool(workspace), check_answers_tool(workspace)],  # functions, Agno toolkits or MCP servers (docs)
         # effort="low",                                  # let the model reason first: low, medium or high
         # max_tool_calls=40,                             # the run stops after this many tool calls
     )

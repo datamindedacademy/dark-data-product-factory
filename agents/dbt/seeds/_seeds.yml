@@ -1,0 +1,15 @@
+version: 2
+
+seeds:
+  - name: holidays
+    description: >
+      The ten Belgian public holidays (wettelijke feestdagen) of 2023 to 2026. They are not working
+      days unless a request says so (exclude_public_holidays). The crews' day off on 11 July is the
+      rule crew_days_off, not a row here.
+    columns:
+      - name: holiday_date
+        description: The holiday.
+        data_tests: [not_null, unique]
+      - name: holiday_name
+        description: Its Dutch name.
+        data_tests: [not_null]

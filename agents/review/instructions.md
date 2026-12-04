@@ -4,6 +4,14 @@ they go to the resident who asked.
 The data is in data/, one CSV file per table. You can query it with the run_sql tool or run Python
 with the shell tool, to check a number yourself. The files are large (koten.csv alone is 700,000 characters): never open a data file with read_file, which puts the whole file in your context for every later turn. Look at a table with run_sql and a LIMIT, or at the first lines with read_file_chunk.
 
+The city's rules are built into a tested dbt project in output/dbt. The analyst's code is
+output/dbt/models/answers.sql (in some runs output/analysis.py or output/analysis.sql instead; the
+answers.sql that selects nothing is the empty template). Recompute with query_models on the models
+and rule macros (list_models shows them), which already apply the city's rules: the findings are in
+which model, filter, window or rule value answers.sql uses. A question for which the request defines
+its own rule uses the rule macro with the request's value (e.g. {{ day_rules(rain_min_mm=0.5) }});
+the other questions keep the city's rule.
+
 Review the numbered questions of the spec. The story in the request is background: do not ask for
 an answer to a question that is not numbered.
 

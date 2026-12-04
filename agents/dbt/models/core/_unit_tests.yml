@@ -1,0 +1,203 @@
+version: 2
+
+# The city's rules on small, hand-made inputs: each case is an edge a wrong rule would get wrong.
+unit_tests:
+  - name: working_days_crew_day_and_rain_classes
+    description: >
+      Wed 9 to Mon 21 July 2025. 11 July is a working day, but not for the crews. Weekends and
+      21 July (a public holiday) are not working days. 0 mm is droog, at least 1 mm regen, anything in
+      between (0.4, 0.99) neither.
+    model: dim_date
+    overrides:
+      vars: {calendar_start: "2025-07-09", calendar_end: "2025-07-21"}
+    given:
+      - input: ref('holidays')
+        rows:
+          - {holiday_date: 2025-07-21, holiday_name: Nationale feestdag}
+      - input: ref('stg_weer')
+        rows:
+          - {weather_date: 2025-07-09, rain_mm: 0.0, temperature_mean_c: 20}
+          - {weather_date: 2025-07-10, rain_mm: 0.4, temperature_mean_c: 20}
+          - {weather_date: 2025-07-11, rain_mm: 1.0, temperature_mean_c: 20}
+          - {weather_date: 2025-07-14, rain_mm: 0.99, temperature_mean_c: 20}
+          - {weather_date: 2025-07-15, rain_mm: 12.5, temperature_mean_c: 20}
+    expect:
+      rows:
+        - {calendar_date: 2025-07-09, is_working_day: true,  is_crew_working_day: true,  rain_class: droog}
+        - {calendar_date: 2025-07-10, is_working_day: true,  is_crew_working_day: true,  rain_class: null}
+        - {calendar_date: 2025-07-11, is_working_day: true,  is_crew_working_day: false, rain_class: regen}
+        - {calendar_date: 2025-07-12, is_working_day: false, is_crew_working_day: false, rain_class: null}
+        - {calendar_date: 2025-07-13, is_working_day: false, is_crew_working_day: false, rain_class: null}
+        - {calendar_date: 2025-07-14, is_working_day: true,  is_crew_working_day: true,  rain_class: null}
+        - {calendar_date: 2025-07-15, is_working_day: true,  is_crew_working_day: true,  rain_class: regen}
+        - {calendar_date: 2025-07-16, is_working_day: true,  is_crew_working_day: true,  rain_class: null}
+        - {calendar_date: 2025-07-17, is_working_day: true,  is_crew_working_day: true,  rain_class: null}
+        - {calendar_date: 2025-07-18, is_working_day: true,  is_crew_working_day: true,  rain_class: null}
+        - {calendar_date: 2025-07-19, is_working_day: false, is_crew_working_day: false, rain_class: null}
+        - {calendar_date: 2025-07-20, is_working_day: false, is_crew_working_day: false, rain_class: null}
+        - {calendar_date: 2025-07-21, is_working_day: false, is_crew_working_day: false, rain_class: null}
+
+  - name: repeats_and_crew_reports
+    description: >
+      A repeat is a resident report with the same category and sector at most 3 days after the
+      previous resident report (0 days included). 4 days after the previous one is a new problem.
+      A wijkploeg report is a crew report and never makes a resident report a repeat. Another sector
+      or category is another problem.
+    model: int_reports_flagged
+    given:
+      - input: ref('stg_meldingen')
+        rows:
+          - {report_id: R1, reported_on: 2025-03-01, category: wegdek,   sector_code: S1, status: opgelost, channel: app}
+          - {report_id: R7, reported_on: 2025-03-01, category: wegdek,   sector_code: S1, status: opgelost, channel: telefoon}
+          - {report_id: R4, reported_on: 2025-02-28, category: wegdek,   sector_code: S1, status: opgelost, channel: wijkploeg}
+          - {report_id: R2, reported_on: 2025-03-04, category: wegdek,   sector_code: S1, status: opgelost, channel: app}
+          - {report_id: R3, reported_on: 2025-03-08, category: wegdek,   sector_code: S1, status: opgelost, channel: website}
+          - {report_id: R5, reported_on: 2025-03-02, category: wegdek,   sector_code: S2, status: opgelost, channel: app}
+          - {report_id: R6, reported_on: 2025-03-02, category: graffiti, sector_code: S1, status: opgelost, channel: app}
+    expect:
+      rows:
+        - {report_id: R1, is_crew_report: false, is_repeat: false}
+        - {report_id: R7, is_crew_report: false, is_repeat: true}
+        - {report_id: R4, is_crew_report: true,  is_repeat: false}
+        - {report_id: R2, is_crew_report: false, is_repeat: true}
+        - {report_id: R3, is_crew_report: false, is_repeat: false}
+        - {report_id: R5, is_crew_report: false, is_repeat: false}
+        - {report_id: R6, is_crew_report: false, is_repeat: false}
+
+  - name: solve_time_in_crew_working_days
+    description: >
+      The rules' own example: reported Wednesday 9 July 2025, solved Tuesday 15 July 2025 counts
+      10, 14 and 15 July, so 3 working days (the report day does not count, 11 July and the weekend
+      do not either). An unsolved report has no solve time; crew reports and repeats are left out.
+    model: fct_resident_reports
+    given:
+      - input: ref('int_reports_flagged')
+        rows:
+          - {report_id: A, reported_on: 2025-07-09, category: wegdek, sector_code: S1, status: opgelost, channel: app, solved_on: 2025-07-15, is_crew_report: false, is_repeat: false}
+          - {report_id: B, reported_on: 2025-07-09, category: graffiti, sector_code: S1, status: open, channel: app, solved_on: null, is_crew_report: false, is_repeat: false}
+          - {report_id: C, reported_on: 2025-07-09, category: wegdek, sector_code: S2, status: opgelost, channel: wijkploeg, solved_on: 2025-07-10, is_crew_report: true, is_repeat: false}
+          - {report_id: D, reported_on: 2025-07-10, category: wegdek, sector_code: S1, status: opgelost, channel: app, solved_on: 2025-07-14, is_crew_report: false, is_repeat: true}
+      - input: ref('dim_date')
+        rows:
+          - {calendar_date: 2025-07-09, is_crew_working_day: true}
+          - {calendar_date: 2025-07-10, is_crew_working_day: true}
+          - {calendar_date: 2025-07-11, is_crew_working_day: false}
+          - {calendar_date: 2025-07-12, is_crew_working_day: false}
+          - {calendar_date: 2025-07-13, is_crew_working_day: false}
+          - {calendar_date: 2025-07-14, is_crew_working_day: true}
+          - {calendar_date: 2025-07-15, is_crew_working_day: true}
+    expect:
+      rows:
+        - {report_id: A, is_solved: true,  solve_working_days: 3}
+        - {report_id: B, is_solved: false, solve_working_days: null}
+
+  - name: residents_add_student_rooms_on_1_january
+    description: >
+      residents on 1 January 2024 = Statbel + rooms (kamer) registered before 2024 and not stopped
+      before 2024. A room stopped in 2024 still counts; one stopped in 2023 or registered in 2024 does
+      not; a studio never does (Statbel counts it). The ZZZZ sector is not a neighbourhood.
+    model: fct_residents
+    given:
+      - input: ref('stg_bevolking')
+        rows:
+          - {year: 2024, sector_code: S1, sector_name: SECTOR EEN, statbel_residents: 100, area_km2: 0.5, is_unlocated: false}
+          - {year: 2024, sector_code: 24062ZZZZ, sector_name: NIET TE LOKALISEREN, statbel_residents: 10, area_km2: 0.0, is_unlocated: true}
+      - input: ref('stg_koten')
+        rows:
+          - {room_id: K1, sector_code: S1, room_type: kamer,  registered_since: 2023, stopped_in: null}
+          - {room_id: K2, sector_code: S1, room_type: kamer,  registered_since: 2023, stopped_in: 2024}
+          - {room_id: K3, sector_code: S1, room_type: kamer,  registered_since: 2022, stopped_in: 2023}
+          - {room_id: K4, sector_code: S1, room_type: kamer,  registered_since: 2024, stopped_in: null}
+          - {room_id: K5, sector_code: S1, room_type: studio, registered_since: 2020, stopped_in: null}
+    expect:
+      rows:
+        - {sector_code: S1,        is_neighbourhood: true,  student_rooms: 2, residents: 102, residents_per_km2: 204.0}
+        - {sector_code: 24062ZZZZ, is_neighbourhood: false, student_rooms: 0, residents: 10,  residents_per_km2: null}
+
+  - name: growth_ranking_needs_500_residents_in_the_first_year
+    description: >
+      A neighbourhood growing 50% from 400 residents is not ranked; ranks go to the eligible ones
+      only, fastest first. The ZZZZ sector is never a neighbourhood.
+    model: fct_neighbourhood_growth
+    given:
+      - input: ref('fct_residents')
+        rows:
+          - {year: 2023, sector_code: A, sector_name: KLEIN, is_neighbourhood: true, residents: 400}
+          - {year: 2024, sector_code: A, sector_name: KLEIN, is_neighbourhood: true, residents: 600}
+          - {year: 2023, sector_code: B, sector_name: MIDDEL, is_neighbourhood: true, residents: 500}
+          - {year: 2024, sector_code: B, sector_name: MIDDEL, is_neighbourhood: true, residents: 550}
+          - {year: 2023, sector_code: C, sector_name: GROOT, is_neighbourhood: true, residents: 1000}
+          - {year: 2024, sector_code: C, sector_name: GROOT, is_neighbourhood: true, residents: 1050}
+          - {year: 2023, sector_code: 24062ZZZZ, sector_name: NIET TE LOKALISEREN, is_neighbourhood: false, residents: 100}
+          - {year: 2024, sector_code: 24062ZZZZ, sector_name: NIET TE LOKALISEREN, is_neighbourhood: false, residents: 900}
+    expect:
+      rows:
+        - {sector_code: A, from_year: 2023, to_year: 2024, growth_pct: 50.0, is_eligible_for_ranking: false, growth_rank: null}
+        - {sector_code: B, from_year: 2023, to_year: 2024, growth_pct: 10.0, is_eligible_for_ranking: true,  growth_rank: 1}
+        - {sector_code: C, from_year: 2023, to_year: 2024, growth_pct: 5.0,  is_eligible_for_ranking: true,  growth_rank: 2}
+
+  - name: frozen_feed_is_more_than_6_equal_rows
+    description: >
+      Seven equal consecutive values of free places are a frozen feed: all seven hours are frozen.
+      Six equal values are not.
+    model: int_parking_hours_flagged
+    given:
+      - input: ref('stg_parking_hours')
+        rows:
+          - {parking_id: P1, hour_utc: 2025-01-01 00:00:00, free_places: 5}
+          - {parking_id: P1, hour_utc: 2025-01-01 01:00:00, free_places: 7}
+          - {parking_id: P1, hour_utc: 2025-01-01 02:00:00, free_places: 7}
+          - {parking_id: P1, hour_utc: 2025-01-01 03:00:00, free_places: 7}
+          - {parking_id: P1, hour_utc: 2025-01-01 04:00:00, free_places: 7}
+          - {parking_id: P1, hour_utc: 2025-01-01 05:00:00, free_places: 7}
+          - {parking_id: P1, hour_utc: 2025-01-01 06:00:00, free_places: 7}
+          - {parking_id: P1, hour_utc: 2025-01-01 07:00:00, free_places: 7}
+          - {parking_id: P1, hour_utc: 2025-01-01 08:00:00, free_places: 8}
+          - {parking_id: P2, hour_utc: 2025-01-01 00:00:00, free_places: 3}
+          - {parking_id: P2, hour_utc: 2025-01-01 01:00:00, free_places: 3}
+          - {parking_id: P2, hour_utc: 2025-01-01 02:00:00, free_places: 3}
+          - {parking_id: P2, hour_utc: 2025-01-01 03:00:00, free_places: 3}
+          - {parking_id: P2, hour_utc: 2025-01-01 04:00:00, free_places: 3}
+          - {parking_id: P2, hour_utc: 2025-01-01 05:00:00, free_places: 3}
+    expect:
+      rows:
+        - {parking_id: P1, hour_utc: 2025-01-01 00:00:00, run_length: 1, is_frozen: false}
+        - {parking_id: P1, hour_utc: 2025-01-01 01:00:00, run_length: 7, is_frozen: true}
+        - {parking_id: P1, hour_utc: 2025-01-01 02:00:00, run_length: 7, is_frozen: true}
+        - {parking_id: P1, hour_utc: 2025-01-01 03:00:00, run_length: 7, is_frozen: true}
+        - {parking_id: P1, hour_utc: 2025-01-01 04:00:00, run_length: 7, is_frozen: true}
+        - {parking_id: P1, hour_utc: 2025-01-01 05:00:00, run_length: 7, is_frozen: true}
+        - {parking_id: P1, hour_utc: 2025-01-01 06:00:00, run_length: 7, is_frozen: true}
+        - {parking_id: P1, hour_utc: 2025-01-01 07:00:00, run_length: 7, is_frozen: true}
+        - {parking_id: P1, hour_utc: 2025-01-01 08:00:00, run_length: 1, is_frozen: false}
+        - {parking_id: P2, hour_utc: 2025-01-01 00:00:00, run_length: 6, is_frozen: false}
+        - {parking_id: P2, hour_utc: 2025-01-01 01:00:00, run_length: 6, is_frozen: false}
+        - {parking_id: P2, hour_utc: 2025-01-01 02:00:00, run_length: 6, is_frozen: false}
+        - {parking_id: P2, hour_utc: 2025-01-01 03:00:00, run_length: 6, is_frozen: false}
+        - {parking_id: P2, hour_utc: 2025-01-01 04:00:00, run_length: 6, is_frozen: false}
+        - {parking_id: P2, hour_utc: 2025-01-01 05:00:00, run_length: 6, is_frozen: false}
+
+  - name: parking_capacity_of_that_day_and_full_at_95_percent
+    description: >
+      Ladeuze had 800 places, then 500 from 1 March 2025: each day uses the capacity valid on it.
+      25 free of 500 is 95% occupied, so full; 26 free is not. Frozen hours are left out.
+    model: fct_parking_hours
+    given:
+      - input: ref('int_parking_hours_flagged')
+        rows:
+          - {parking_id: P1, hour_local: 2025-02-28 14:00:00, local_date: 2025-02-28, local_hour: 14, free_places: 400, is_frozen: false}
+          - {parking_id: P1, hour_local: 2025-03-01 14:00:00, local_date: 2025-03-01, local_hour: 14, free_places: 25,  is_frozen: false}
+          - {parking_id: P1, hour_local: 2025-03-02 14:00:00, local_date: 2025-03-02, local_hour: 14, free_places: 26,  is_frozen: false}
+          - {parking_id: P1, hour_local: 2025-03-03 14:00:00, local_date: 2025-03-03, local_hour: 14, free_places: 0,   is_frozen: true}
+      - input: ref('stg_parkings')
+        rows:
+          - {parking_id: P1, parking_name: Ladeuze, current_capacity: 800}
+      - input: ref('stg_parking_capacity')
+        rows:
+          - {parking_id: P1, valid_from: 2024-01-01, capacity: 800}
+          - {parking_id: P1, valid_from: 2025-03-01, capacity: 500}
+    expect:
+      rows:
+        - {parking_id: P1, local_date: 2025-02-28, capacity: 800, is_full: false}
+        - {parking_id: P1, local_date: 2025-03-01, capacity: 500, is_full: true}
+        - {parking_id: P1, local_date: 2025-03-02, capacity: 500, is_full: false}

@@ -1,0 +1,8 @@
+# Paths are relative to the workspace folder, where dbt runs (see dbt_project.yml).
+leuven:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: output/dbt/leuven.duckdb
+      threads: 4

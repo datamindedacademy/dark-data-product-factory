@@ -1,0 +1,17 @@
+version: 2
+
+models:
+  - name: answers
+    description: >
+      The answers to the request, one row per number, built on the core models. Implement rewrites
+      answers.sql for every request; answers.json holds the same numbers.
+    columns:
+      - name: question
+        description: The question id (Q1, Q2, ...).
+        data_tests: [not_null]
+      - name: key
+        description: The key in the answer format, '' for a question with one number.
+        data_tests: [not_null]
+      - name: value
+        description: The number, not rounded.
+        data_tests: [not_null]

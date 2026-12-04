@@ -1,0 +1,341 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: >
+      One row per day of the calendar, with the city's day rules. A working day (gewone werkdag) is
+      Monday to Friday minus Belgian public holidays; for solve times of reports, 11 July is not a
+      working day either (is_crew_working_day). A rainy day (regen) has at least 1 mm of rain, a dry
+      day (droog) exactly 0 mm; a day with more than 0 and less than 1 mm is neither.
+    columns:
+      - name: calendar_date
+        description: The day.
+        data_tests: [not_null, unique]
+      - name: year
+        description: Its year.
+        data_tests: [not_null, between: {arguments: {min_value: 2023, max_value: 2026}}]
+      - name: month
+        description: Its month, 1 to 12.
+        data_tests: [not_null, between: {arguments: {min_value: 1, max_value: 12}}]
+      - name: iso_weekday
+        description: 1 = Monday ... 7 = Sunday.
+        data_tests: [not_null, between: {arguments: {min_value: 1, max_value: 7}}]
+      - name: is_weekend
+        description: Saturday or Sunday.
+        data_tests: [not_null]
+      - name: is_public_holiday
+        description: A Belgian public holiday (wettelijke feestdag).
+        data_tests: [not_null]
+      - name: public_holiday_name
+        description: The holiday's Dutch name, empty on other days.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Nieuwjaar, Paasmaandag, Dag van de Arbeid, O.L.H. Hemelvaart, Pinkstermaandag,
+                         Nationale feestdag, O.L.V. Hemelvaart, Allerheiligen, Wapenstilstand, Kerstmis]
+      - name: is_working_day
+        description: Monday to Friday and not a public holiday. Use for every "werkdag" question.
+        data_tests: [not_null]
+      - name: is_crew_working_day
+        description: A working day that is not 11 July either. Use only for solve times of reports.
+        data_tests: [not_null]
+      - name: rain_mm
+        description: Rain that day in mm, empty outside the weather data (2024-2025).
+        data_tests: [between: {arguments: {min_value: 0}}]
+      - name: rain_class
+        description: regen (at least 1 mm), droog (exactly 0 mm), or empty (in between, or no data).
+        data_tests:
+          - accepted_values: {arguments: {values: [regen, droog]}}
+
+  - name: fct_telraam_hours
+    description: >
+      One row per Telraam counter per hour in local time, with its street and deelgemeente. Leave
+      hours with is_valid false out of every sum, mean and share. A share over a period that names no
+      hours (welk deel van het verkeer) uses every valid hour. For counts per day over a window of
+      hours, use the macro telraam_complete_days(hour_from, hour_to), which applies the complete-day
+      rule. For working days and rain, join dim_date (or day_rules(...)) on local_date.
+    columns:
+      - name: segment_id
+        description: The counter.
+        data_tests: [not_null]
+      - name: street
+        description: The street of the counter.
+        data_tests: [not_null]
+      - name: deelgemeente
+        description: The part of the municipality (Leuven, Heverlee, Kessel-Lo, Wilsele; Wijgmaal has no counter).
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [Leuven, Heverlee, Kessel-Lo, Wilsele, Wijgmaal]}}
+      - name: hour_utc
+        description: The hour in UTC, as published.
+        data_tests: [not_null]
+      - name: hour_local
+        description: The hour in local time.
+        data_tests: [not_null]
+      - name: local_date
+        description: The local date.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: calendar_date}}
+      - name: local_hour
+        description: The local hour of the day, 0 to 23.
+        data_tests: [not_null, between: {arguments: {min_value: 0, max_value: 23}}]
+      - name: uptime
+        description: The share of the hour the camera was counting (now and then slightly above 1 in Telraam's data).
+        data_tests: [not_null, between: {arguments: {min_value: 0, max_value: 1.5}}]
+      - name: is_valid
+        description: uptime of at least telraam_min_uptime (the city's rule, 0.5).
+        data_tests: [not_null]
+      - name: bike
+        description: Bikes in the hour.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: car
+        description: Cars in the hour.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: heavy
+        description: Heavy vehicles in the hour.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: pedestrian
+        description: Pedestrians in the hour.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+
+  - name: fct_residents
+    description: >
+      One row per statistical sector per year: everyone who lives there on 1 January. residents is
+      Statbel's figure plus one per student room (kamer; studios are already in Statbel). A room counts
+      on 1 January of year Y when registered before Y and not stopped before Y. is_neighbourhood is
+      false for the sector Statbel could not place (ZZZZ): keep it out of neighbourhood rankings and
+      lists, keep it in city totals.
+    columns:
+      - name: year
+        description: The year; the figures are for 1 January of it. 2024 is the latest.
+        data_tests: [not_null, accepted_values: {arguments: {values: [2022, 2023, 2024]}}]
+      - name: sector_code
+        description: The Statbel sector code (a neighbourhood, buurt).
+        data_tests: [not_null]
+      - name: sector_name
+        description: The sector's Dutch name.
+        data_tests: [not_null]
+      - name: is_neighbourhood
+        description: False only for the unplaced ZZZZ sector.
+        data_tests: [not_null]
+      - name: statbel_residents
+        description: Residents according to Statbel.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: student_rooms
+        description: Student rooms (kamer) that count on 1 January.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: residents
+        description: Everyone who lives there, statbel_residents + student_rooms. Use this for inwoners.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: area_km2
+        description: The area in km², 0 for the ZZZZ sector.
+        data_tests: [between: {arguments: {min_value: 0}}]
+      - name: residents_per_km2
+        description: residents / area_km2, empty for the ZZZZ sector (no area).
+        data_tests: [between: {arguments: {min_value: 0}}]
+
+  - name: fct_city_residents
+    description: One row per year, everyone who lives in the whole municipality of Leuven on 1 January (every sector, ZZZZ included).
+    columns:
+      - name: year
+        description: The year (1 January).
+        data_tests: [not_null, unique]
+      - name: statbel_residents
+        description: Statbel's total.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: student_rooms
+        description: Student rooms that count on 1 January.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: residents
+        description: Everyone who lives in Leuven.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+
+  - name: fct_neighbourhood_growth
+    description: >
+      One row per neighbourhood per pair of years, growth in residents in %. A growth ranking only
+      counts neighbourhoods with at least 500 residents in the first year: growth_rank is 1 for the
+      fastest of those and empty for the others.
+    columns:
+      - name: sector_code
+        description: The neighbourhood.
+        data_tests: [not_null]
+      - name: sector_name
+        description: Its Dutch name.
+        data_tests: [not_null]
+      - name: from_year
+        description: The first year of the comparison (1 January).
+        data_tests: [not_null, accepted_values: {arguments: {values: [2022, 2023]}}]
+      - name: to_year
+        description: The last year of the comparison (1 January).
+        data_tests: [not_null, accepted_values: {arguments: {values: [2023, 2024]}}]
+      - name: residents_from
+        description: Residents in from_year.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: residents_to
+        description: Residents in to_year.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: growth_pct
+        description: 100 * (residents_to - residents_from) / residents_from.
+        data_tests: [not_null]
+      - name: is_eligible_for_ranking
+        description: At least 500 residents in from_year.
+        data_tests: [not_null]
+      - name: growth_rank
+        description: 1 = the fastest growing eligible neighbourhood for that pair of years; empty when not eligible.
+        data_tests: [between: {arguments: {min_value: 1}}]
+
+  - name: int_reports_flagged
+    description: >
+      One row per report as it came in, with the city's report rules as flags. is_crew_report:
+      channel wijkploeg, the city's own crew. is_repeat: an earlier resident report with the same
+      category and sector came in at most 3 days before it.
+    columns:
+      - name: report_id
+        description: The report.
+        data_tests: [not_null, unique]
+      - name: reported_on
+        description: The day it came in.
+        data_tests: [not_null]
+      - name: category
+        description: What it is about.
+        data_tests: [not_null]
+      - name: sector_code
+        description: The sector of the problem.
+        data_tests: [not_null]
+      - name: status
+        description: The state of the report.
+        data_tests: [not_null]
+      - name: solved_on
+        description: The day it was solved, empty when not solved.
+        data_tests: [between: {arguments: {min_value: "date '2024-01-01'", max_value: "date '2026-12-31'"}}]
+      - name: channel
+        description: How it came in.
+        data_tests: [not_null]
+      - name: is_crew_report
+        description: Came in through wijkploeg.
+        data_tests: [not_null]
+      - name: is_repeat
+        description: A repeat of an earlier resident report (same category and sector, at most 3 days before).
+        data_tests: [not_null]
+
+  - name: fct_resident_reports
+    description: >
+      One row per problem reported by a resident: crew reports and repeats are left out. Count and
+      average reports from here. solve_working_days counts working days from the day after the report
+      up to and including the day it was solved, without 11 July.
+    columns:
+      - name: report_id
+        description: The first report of the problem.
+        data_tests: [not_null, unique]
+      - name: reported_on
+        description: The day it came in.
+        data_tests: [not_null]
+      - name: category
+        description: What it is about.
+        data_tests: [not_null]
+      - name: sector_code
+        description: The sector of the problem.
+        data_tests: [not_null]
+      - name: status
+        description: The state of the report.
+        data_tests: [not_null]
+      - name: channel
+        description: How it came in (never wijkploeg here).
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [app, telefoon, website]}}
+      - name: solved_on
+        description: The day it was solved, empty when not solved.
+        data_tests: [between: {arguments: {min_value: "date '2024-01-01'", max_value: "date '2026-12-31'"}}]
+      - name: is_solved
+        description: It has a solved date. Leave unsolved reports out of solve times.
+        data_tests: [not_null]
+      - name: solve_working_days
+        description: Working days to solve it (crew calendar), empty when not solved.
+        data_tests: [between: {arguments: {min_value: 0}}]
+
+  - name: int_parking_hours_flagged
+    description: >
+      One row per parking per hour, with the frozen-feed rule as a flag: when free_places stays the
+      same for more than 6 consecutive rows of one parking, every hour of that run is frozen.
+    columns:
+      - name: parking_id
+        description: The parking.
+        data_tests: [not_null]
+      - name: hour_utc
+        description: The hour in UTC.
+        data_tests: [not_null]
+      - name: hour_local
+        description: The hour in local time.
+        data_tests: [not_null]
+      - name: local_date
+        description: The local date.
+        data_tests: [not_null]
+      - name: local_hour
+        description: The local hour, 0 to 23.
+        data_tests: [not_null, between: {arguments: {min_value: 0, max_value: 23}}]
+      - name: free_places
+        description: Free places at that hour.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: run_length
+        description: The number of consecutive rows with this value of free_places.
+        data_tests: [not_null, between: {arguments: {min_value: 1}}]
+      - name: is_frozen
+        description: Part of a run of more than 6 equal rows.
+        data_tests: [not_null]
+
+  - name: fct_parking_hours
+    description: >
+      One row per parking per usable hour (frozen hours left out), in local time. occupancy is 1 -
+      free places / the capacity valid on that day, never today's capacity. A parking is full (vol)
+      from 95% occupancy.
+    columns:
+      - name: parking_id
+        description: The parking.
+        data_tests: [not_null]
+      - name: parking_name
+        description: Its name.
+        data_tests: [not_null]
+      - name: hour_local
+        description: The hour in local time.
+        data_tests: [not_null]
+      - name: local_date
+        description: The local date.
+        data_tests: [not_null]
+      - name: local_hour
+        description: The local hour, 0 to 23.
+        data_tests: [not_null, between: {arguments: {min_value: 0, max_value: 23}}]
+      - name: iso_weekday
+        description: 1 = Monday ... 6 = Saturday, 7 = Sunday.
+        data_tests: [not_null, between: {arguments: {min_value: 1, max_value: 7}}]
+      - name: free_places
+        description: Free places at that hour.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: capacity
+        description: The capacity valid on that day.
+        data_tests: [not_null, between: {arguments: {min_value: 1}}]
+      - name: occupancy
+        description: 1 - free_places / capacity, 0 = empty, 1 = every place taken.
+        data_tests: [not_null, between: {arguments: {min_value: 0, max_value: 1}}]
+      - name: is_full
+        description: Occupancy of 95% or more.
+        data_tests: [not_null]
+
+  - name: fct_city_cars
+    description: >
+      One row per year (2022 and 2025): cars per household for the whole municipality, every sector
+      added up. Compare 2025 with earlier years only here: most sectors got a new code in 2025.
+    columns:
+      - name: year
+        description: The year.
+        data_tests: [not_null, unique]
+      - name: households
+        description: Households in Leuven.
+        data_tests: [not_null, between: {arguments: {min_value: 1}}]
+      - name: cars
+        description: Cars in Leuven.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: cars_per_household
+        description: cars / households.
+        data_tests: [not_null, between: {arguments: {min_value: 0, max_value: 5}}]
