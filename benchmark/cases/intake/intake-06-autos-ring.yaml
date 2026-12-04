@@ -1,0 +1,10 @@
+id: intake-06-autos-ring
+stage: intake
+description: Cars per household inside vs outside the ring. Car data exists per sector, but no ring boundary to classify sectors.
+input:
+  issue: products/autos_ring/issue.md
+expected:
+  status: [needs_clarification, ready]
+  mentions:
+    - {id: cars_data, any: [auto_huishoudens, wagens, cars, huishouden, ms_tot_cars]}
+    - {id: no_ring_boundary, any: [ring, grens, boundary, which sectors, geen indeling, no mapping, no geographic, not available, cannot determine]}

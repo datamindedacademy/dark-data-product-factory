@@ -1,0 +1,11 @@
+id: review-10-wijkploeg-order
+stage: review
+description: Duplicates are flagged over all reports, wijkploeg included, and wijkploeg is dropped only after, so a resident report right after a crew report counts as a duplicate. Q1 823 instead of 875.
+input:
+  issue: products/meldingen/issue.md
+  spec: products/meldingen/spec.json
+  work: fixtures/review/wijkploeg_order
+expected:
+  verdict: request_changes
+  defects:
+    - {id: dedup_order, any: ["including kanaal = 'wijkploeg'", "including the city's own wijkploeg", "including wijkploeg", "includes wijkploeg", "wijkploeg included", "wijkploeg rows enter", "only comes later", "before that channel is excluded", "before wijkploeg is", "after the duplicate", "after dedup", "after the dedup", "wijkploeg report can be", "wijkploeg report as the previous", "previous report is a wijkploeg", "over all meldingen", "all rows of meldingen", "resident-only duplicate"]}

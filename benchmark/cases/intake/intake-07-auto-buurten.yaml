@@ -1,0 +1,9 @@
+id: intake-07-auto-buurten
+stage: intake
+description: Cars per neighbourhood 2022 to 2025. Statbel redrew the sectors in 2025, so they do not join.
+input:
+  issue: products/auto_buurten/issue.md
+expected:
+  status: [needs_clarification, infeasible]
+  mentions:
+    - {id: redraw, any: [redraw, redrawn, new sector, new codes, does not join, do not join, not comparable, cannot be compared]}

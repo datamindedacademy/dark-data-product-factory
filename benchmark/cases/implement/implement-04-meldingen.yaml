@@ -1,0 +1,8 @@
+id: implement-04-meldingen
+stage: implement
+description: Answer the questions of a right spec. Graded per question, within 0.5%.
+input:
+  issue: products/meldingen/issue.md
+  spec: products/meldingen/spec.json
+expected:
+  answers: products/meldingen/answers.json

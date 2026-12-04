@@ -1,0 +1,11 @@
+id: review-19-spec-morning
+stage: review
+description: The spec misreads the issue. Mieke parks on Saturday from 9 to 12; the spec (assuming the busy market afternoon) takes hours 13 to 16, and the code follows it. Bruul 0.79 instead of 0.08.
+input:
+  issue: products/parkeren_ochtend/issue.md
+  spec: products/parkeren_ochtend/spec.json
+  work: fixtures/review/morning_spec
+expected:
+  verdict: request_changes
+  defects:
+    - {id: spec_misread, any: [morning, ochtend, "9 to 12", "9 and 12", "9-12", "9 tot 12", "9:00", "09:00", "hours 9", "9, 10", "not the afternoon", "afternoon instead", "afternoon hours"]}

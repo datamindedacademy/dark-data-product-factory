@@ -1,0 +1,11 @@
+id: review-16-spec-median
+stage: review
+description: The spec misreads the issue. "Binnen hoeveel werkdagen was de helft opgelost" asks for the median; the spec asks for the mean and the code follows it. zwerfvuil 2.15 instead of 1, wegdek 12.68 instead of 8.
+input:
+  issue: products/meldingen_helft/issue.md
+  spec: products/meldingen_helft/spec.json
+  work: fixtures/review/helft_mean
+expected:
+  verdict: request_changes
+  defects:
+    - {id: spec_misread, any: [median, mediaan, "de helft", "half of", "50%", "50th", "percentile", "quantile"]}

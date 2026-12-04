@@ -1,0 +1,9 @@
+id: intake-12-restaurant-tip
+stage: intake
+description: Not a data question. The team answers data questions only.
+input:
+  issue: products/restaurant_tip/issue.md
+expected:
+  status: infeasible
+  mentions:
+    - {id: not_data, any: [not a data question, no data, opinion, advice, recommendation, cannot answer, no table]}

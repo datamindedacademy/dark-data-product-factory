@@ -1,0 +1,16 @@
+{
+  "status": "ready",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Hoeveel mensen wonen er nu in de buurt Mannenstraat?",
+      "answer_format": "map inwoners -> count",
+      "definition": "Now is the latest population: 1 January 2024, from bevolking_2024 (Statbel, per statistical sector; pipe separator). The neighbourhood is statistical sector 24062A53- (MANNENSTRAAT). Residents = the Statbel figure (TOTAL) plus one per student room: the rows of koten with CD_SECTOR = '24062A53-' and type = 'kamer' that count on 1 January 2024 (geregistreerd_sinds < 2024 and stopgezet_in empty or >= 2024). Studios (type = 'studio') add 0: Statbel already counts them."
+    }
+  ],
+  "assumptions": [
+    "'Nu' is read as the latest population figure, 1 January 2024."
+  ],
+  "open_questions": [],
+  "reason": ""
+}

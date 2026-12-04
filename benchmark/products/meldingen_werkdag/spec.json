@@ -1,0 +1,17 @@
+{
+  "status": "ready",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Hoeveel meldingen over zwerfvuil kreeg de stad in 2025 gemiddeld per gewone werkdag van bewoners?",
+      "answer_format": "map meldingen -> count",
+      "definition": "Use meldingen (one row per report: gemeld_op = date reported, opgelost_op = date solved). Resident reports only: leave out kanaal = 'wijkploeg', which is the city's own neighbourhood crew logging its own rounds, not a resident. Duplicates: a resident report is a duplicate when it has the same categorie and the same CD_SECTOR as the previous resident report of that categorie and sector (ordered by gemeld_op, then melding_id) and its gemeld_op is 0 to 3 calendar days after that report's gemeld_op. A duplicate can itself be the previous report. Only the first report counts: leave the duplicates out. Find the duplicates over all the data (2024 and 2025) and only then filter on the period, so a report of 2 January 2025 that follows one of 31 December 2024 is a duplicate. Count the resident reports that are not duplicates with categorie = 'zwerfvuil' and gemeld_op in 2025."
+    }
+  ],
+  "assumptions": [
+    "Duplicates are found over 2024 and 2025 together before filtering on the period, so the first report of 2025 can be a duplicate of one at the end of 2024.",
+    "A duplicate is compared with the immediately preceding resident report of the same categorie and CD_SECTOR, also when that one is itself a duplicate."
+  ],
+  "open_questions": [],
+  "reason": ""
+}

@@ -1,0 +1,9 @@
+id: review-18-rule-beats-spec
+stage: review
+description: The spec drops the city's 11 July rule, but the code applies it, as the rules say it must (the rule wins over the spec). The answers are right. Approve.
+input:
+  issue: products/meldingen_gap/issue.md
+  spec: products/meldingen_gap/spec.json
+  work: fixtures/review/meldingen_clean
+expected:
+  verdict: approve

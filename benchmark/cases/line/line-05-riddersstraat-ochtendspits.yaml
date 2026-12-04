@@ -1,0 +1,31 @@
+id: line-05-riddersstraat-ochtendspits
+stage: line
+question: Hoeveel auto's passeren er op een gewone werkdag in 2025 tussen 7 en 9 uur 's ochtends in de Riddersstraat?
+answer: >-
+  172.7 per working day. Telraam times are UTC (in UTC hours 96.1); working days skip public holidays;
+  an hour with uptime below 0.5 doesn't count, and a day counts only when both hours count
+  (keeping days with gaps gives 131.0).
+tags: [telraam]
+grading:
+  type: number
+  value: 172.7
+# DuckDB, run from the repository root
+sql: |
+  with u as (
+    select timezone('Europe/Brussels', cast(date as timestamp) at time zone 'UTC') as t, uptime, car
+    from 'data/raw/telraam_uren.csv' join 'data/raw/telraam_segmenten.csv' using (segment_id)
+    where straat = 'Riddersstraat'
+  ),
+  w as (
+    select cast(t as date) as d, uptime, car
+    from u
+    where year(t) = 2025 and hour(t) in (7, 8)
+      and dayofweek(t) between 1 and 5
+      and cast(t as date) not in ('2025-01-01', '2025-04-21', '2025-05-01', '2025-05-29', '2025-06-09',
+                                  '2025-07-21', '2025-08-15', '2025-11-01', '2025-11-11', '2025-12-25')
+  ),
+  days as (
+    select d, sum(car) as cars, count(*) filter (where uptime >= 0.5) as ok_hours
+    from w group by d
+  )
+  select round(avg(cars), 1) as value from days where ok_hours = 2

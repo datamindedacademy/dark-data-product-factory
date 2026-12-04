@@ -56,6 +56,7 @@ and start `make phoenix` in a second terminal to see the traces.
 - [agents/README.md](agents/README.md) explains what an agent is made of and how to improve one.
 - [docs/benchmark.md](docs/benchmark.md) covers grading, and how to write a case of your own.
 - [docs/interviews.md](docs/interviews.md) tells you who is who at the city.
+- [docs/stakeholder-context.md](docs/stakeholder-context.md) has the rules from the interview videos.
 - [data/README.md](data/README.md) lists the tables and says which are real.
 
 Instructors: the final request, its answers and the organiser guide are in the private

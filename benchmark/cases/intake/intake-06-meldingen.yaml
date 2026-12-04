@@ -1,0 +1,12 @@
+id: intake-06-meldingen
+stage: intake
+description: Resident reports. Leave out the city's own crew, count duplicates once, and the crews are off on 11 July.
+input:
+  issue: products/meldingen/issue.md
+expected:
+  status: ready
+  questions: [Q1, Q2, Q3]
+  mentions:
+    - {id: wijkploeg, any: [wijkploeg]}
+    - {id: duplicates, any: [duplicate, "3 days", "three days"]}
+    - {id: crew_holiday, any: ["11 july", "11 jul", "july 11", "07-11"]}

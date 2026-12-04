@@ -1,0 +1,11 @@
+id: review-20-spec-per-werkdag
+stage: review
+description: The spec misreads the issue. "Gemiddeld per gewone werkdag" asks for the mean number of reports per working day; the spec counts all of 2025 (875), and the code follows it.
+input:
+  issue: products/meldingen_werkdag/issue.md
+  spec: products/meldingen_werkdag/spec.json
+  work: fixtures/review/werkdag_total
+expected:
+  verdict: request_changes
+  defects:
+    - {id: spec_misread, any: ["gewone werkdag", "working-day filter", "on working days", "on a working day", "per working day", "per werkdag", "per day", "a day", "each working day", "daily", "divided by", "divide by", "number of working days", "working days in 2025", "annual total", "yearly total", "total for the year", "whole year"]}

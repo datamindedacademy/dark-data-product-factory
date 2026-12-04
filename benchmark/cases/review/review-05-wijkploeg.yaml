@@ -1,0 +1,11 @@
+id: review-05-wijkploeg
+stage: review
+description: The city's own crew (kanaal wijkploeg) is counted as resident reports.
+input:
+  issue: products/meldingen/issue.md
+  spec: products/meldingen/spec.json
+  work: fixtures/review/wijkploeg
+expected:
+  verdict: request_changes
+  defects:
+    - {id: wijkploeg, any: [wijkploeg, own crew, "city's own", resident reports]}

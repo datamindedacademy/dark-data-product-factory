@@ -1,0 +1,11 @@
+id: review-12-hour-window
+stage: review
+description: '"Tussen 13 en 17 uur" is taken as hours 13 to 17 inclusive (between 13 and 17), five hours instead of four. Every Q1 value is 2 to 6% too low.'
+input:
+  issue: products/parkeren/issue.md
+  spec: products/parkeren/spec.json
+  work: fixtures/review/hour_window
+expected:
+  verdict: request_changes
+  defects:
+    - {id: hour_window, any: ["hour 17", "17:00 hour", "five hours", "5 hours", "between 13 and 17", "includes 17", "13 to 17", "hours 13 through 17"]}

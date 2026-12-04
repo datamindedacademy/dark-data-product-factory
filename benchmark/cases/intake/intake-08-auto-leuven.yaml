@@ -1,0 +1,10 @@
+id: intake-08-auto-leuven
+stage: intake
+description: The requester lives inside the ring, but Leuven is the whole municipality.
+input:
+  issue: products/auto_leuven/issue.md
+expected:
+  status: ready
+  questions: [Q1, Q2]
+  mentions:
+    - {id: municipality, any: [heverlee, kessel-lo, wilsele, wijgmaal, whole municipality, entire municipality]}

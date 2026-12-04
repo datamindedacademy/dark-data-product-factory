@@ -1,0 +1,17 @@
+id: line-04-studentenkamers
+stage: line
+question: Hoeveel studentenkamers telden mee als bewoners van Leuven op 1 januari 2024?
+answer: >-
+  17858 rooms (type kamer) registered before 2024 and with no stop year or a stop year of 2024 or later.
+  Studios don't count (with them 21485); registered up to 2024 and never stopped gives 17137.
+tags: [koten, residents]
+grading:
+  type: number
+  value: 17858
+# DuckDB, run from the repository root
+sql: |
+  select count(*) as value
+  from 'data/raw/koten.csv'
+  where type = 'kamer'
+    and geregistreerd_sinds < 2024
+    and (stopgezet_in is null or stopgezet_in >= 2024)

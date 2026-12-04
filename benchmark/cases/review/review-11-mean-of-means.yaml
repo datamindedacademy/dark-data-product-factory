@@ -1,0 +1,11 @@
+id: review-11-mean-of-means
+stage: review
+description: Q3 averages the six category means instead of all July reports together, so a small category weighs as much as a big one. 6.84 instead of 6.23.
+input:
+  issue: products/meldingen/issue.md
+  spec: products/meldingen/spec.json
+  work: fixtures/review/mean_of_means
+expected:
+  verdict: request_changes
+  defects:
+    - {id: denominator, any: ["mean of the six", "mean of the per-categor", "mean of the categor", "average of the categor", "average of the per-categor", "mean of means", "average of averages", "averages category means", "averaging category means", "averages the category", "unweighted", "weight", "one mean over all", "all reports together", "pooled"]}

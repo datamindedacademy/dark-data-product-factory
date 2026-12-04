@@ -1,0 +1,40 @@
+id: line-03-regenwerkdagen
+stage: line
+question: Ik fiets elke werkdag naar mijn werk in Leuven. Op hoeveel werkdagen in 2025 regende het?
+answer: 71 working days. A rainy day has at least 1 mm (more than 0 mm gives 134), and a working day is Monday to Friday without the 2025 public holidays (with the holidays in, 73).
+tags: [weather, working-day]
+grading:
+  type: number
+  value: 71
+
+# How the answer was found
+#
+# Rules (Bram, video 1): a rainy day has at least 1 mm; a working day is Monday to Friday
+# without the 2025 public holidays.
+#
+# SQL, in explore.sql (table weer) or on data/raw/weer.csv. Returns 71.
+#
+#   SELECT count(*) AS regenwerkdagen
+#   FROM weer
+#   WHERE year(datum) = 2025
+#     AND isodow(datum) <= 5                      -- Monday (1) to Friday (5)
+#     AND datum NOT IN (                          -- the 2025 public holidays
+#         DATE '2025-01-01', DATE '2025-04-21', DATE '2025-05-01', DATE '2025-05-29',
+#         DATE '2025-06-09', DATE '2025-07-21', DATE '2025-08-15', DATE '2025-11-01',
+#         DATE '2025-11-11', DATE '2025-12-25')
+#     AND neerslag_mm >= 1;                       -- a rainy day: at least 1 mm
+#
+# What each rule changes:
+#   neerslag_mm > 0 in the last line          -> 134 (the untouched baseline's answer)
+#   without the NOT IN block                  -> 73  (1 Jan, 7.4 mm, and 21 Jul, 6.3 mm, are holidays)
+#   without the last line                     -> 252 working days: 261 weekdays minus the 9 holidays
+#                                                on a weekday (1 Nov 2025 is a Saturday)
+#
+# Commands:
+#   factory bench check benchmark/cases/line/line-03-regenwerkdagen.yaml
+#       -> valid, nothing=0.00, right answer=1.00
+#   factory bench run line --case line-03 --repeats 1 --label rules
+#       -> our line: 71, score 1.000
+#   git archive origin/main agents | tar -x -C <scratch>
+#   factory bench run line --agent <scratch>/agents --case line-03 --repeats 3 --label baseline
+#       -> untouched baseline: 134 three times, score 0.000

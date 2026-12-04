@@ -1,0 +1,11 @@
+id: review-06-duplicates
+stage: review
+description: Duplicate reports (same category and sector within 3 days) are all counted.
+input:
+  issue: products/meldingen/issue.md
+  spec: products/meldingen/spec.json
+  work: fixtures/review/duplicates
+expected:
+  verdict: request_changes
+  defects:
+    - {id: duplicates, any: [duplicate, "3 days", dedup, same category]}

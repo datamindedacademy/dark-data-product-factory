@@ -1,0 +1,28 @@
+id: line-03-zwerfvuil-meldingen
+stage: line
+question: Hoeveel meldingen van bewoners over zwerfvuil kwamen er in 2025 binnen?
+answer: >-
+  875. Reports from channel wijkploeg are the city's own crew, not residents (1108 without them).
+  A report in the same category and sector at most 3 days after an earlier resident report
+  (also one from late 2024, or the same day) is a duplicate; only the first counts.
+tags: [meldingen]
+grading:
+  type: number
+  value: 875
+# DuckDB, run from the repository root
+sql: |
+  with m as (
+    select melding_id, CD_SECTOR, cast(gemeld_op as date) as d
+    from 'data/raw/meldingen.csv'
+    where kanaal <> 'wijkploeg' and categorie = 'zwerfvuil'
+  )
+  select count(*) as value
+  from m
+  where year(d) = 2025
+    and not exists (
+      select 1 from m e
+      where e.CD_SECTOR = m.CD_SECTOR
+        and e.melding_id <> m.melding_id
+        and m.d - e.d between 0 and 3
+        and (e.d < m.d or e.melding_id < m.melding_id)
+    )

@@ -1,0 +1,22 @@
+{
+  "status": "ready",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Hoeveel auto's hadden de huishoudens in Leuven in 2022?",
+      "answer_format": "map autos -> count",
+      "definition": "From auto_huishoudens_2022 (Statbel, per statistical sector; pipe separator; total_huisH = households, total_wagens = cars). Leuven is the whole municipality (REFNIS 24062): Leuven, Heverlee, Kessel-Lo, Wilsele and Wijgmaal, not only the centre or the area inside the ring, although the requester lives inside the ring. Keep every sector, including 24062ZZZZ (not localisable), in the city total. Sum of total_wagens over all sectors of 2022."
+    },
+    {
+      "id": "Q2",
+      "question": "Hoeveel auto's waren dat per huishouden?",
+      "answer_format": "map autos_per_huishouden -> ratio",
+      "definition": "From auto_huishoudens_2022 (Statbel, per statistical sector; pipe separator; total_huisH = households, total_wagens = cars). Leuven is the whole municipality (REFNIS 24062): Leuven, Heverlee, Kessel-Lo, Wilsele and Wijgmaal, not only the centre or the area inside the ring, although the requester lives inside the ring. Keep every sector, including 24062ZZZZ (not localisable), in the city total. Sum of total_wagens divided by the sum of total_huisH over all sectors of 2022."
+    }
+  ],
+  "assumptions": [
+    "Leuven is read as the whole municipality, not the area inside the ring where the requester lives."
+  ],
+  "open_questions": [],
+  "reason": ""
+}

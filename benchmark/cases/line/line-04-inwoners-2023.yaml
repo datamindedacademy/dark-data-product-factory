@@ -1,0 +1,41 @@
+id: line-04-inwoners-2023
+stage: line
+question: Hoeveel mensen woonden er op 1 januari 2023 in Leuven?
+answer: 119269 residents, everyone who lives here. Statbel counts 103009 (the 171 people in sector 24062ZZZZ included); add one resident per student room that counted on 1 January 2023 (16260 rooms), never the studios.
+tags: [residents, koten]
+grading:
+  type: number
+  value: 119269
+
+# How the answer was found
+#
+# Rules (Sara, video 5; Bram, video 2): residents are the Statbel figure plus one resident per
+# student room (koten type 'kamer', never 'studio'). A room counts on 1 January of year Y when it
+# was registered before Y and its stop year is empty or Y or later. The ZZZZ sector is no
+# neighbourhood, but its people count for the whole city.
+#
+# SQL, in explore.sql (tables bevolking_2023, koten). Returns 119269.
+#
+#   SELECT
+#       (SELECT sum(TOTAL) FROM bevolking_2023)                        -- Statbel, 1 January 2023, all sectors
+#     + (SELECT count(*) FROM koten
+#        WHERE type = 'kamer'                                          -- rooms, not studios
+#          AND geregistreerd_sinds < 2023                              -- registered before 2023
+#          AND (stopgezet_in IS NULL OR stopgezet_in >= 2023))         -- not stopped before 2023
+#       AS inwoners;
+#
+# What each mistake gives:
+#   Statbel alone                                    -> 103009
+#   every room in the register, whatever its years   -> 122420 (19411 rooms)
+#   rooms and studios                                -> 122566 (19557)
+#   the years off by one (<= 2023, stop > 2023)      -> 120867 (17858 rooms)
+#   (ZZZZ left out changes it by 171, 0.14%: within the tolerance, so this case does not test it)
+#
+# Commands:
+#   factory bench check benchmark/cases/line/line-04-inwoners-2023.yaml
+#       -> valid, nothing=0.00, right answer=1.00
+#   factory bench run line --case line-04 --repeats 1 --label rules
+#       -> our line: 119269, score 1.000
+#   git archive origin/main agents | tar -x -C <scratch>
+#   factory bench run line --agent <scratch>/agents --case line-04 --repeats 3 --label baseline
+#       -> untouched baseline: 103009 three times (Statbel alone), score 0.000

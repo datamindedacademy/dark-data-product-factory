@@ -1,0 +1,16 @@
+{
+  "status": "ready",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Hoe vol stond elke parking gemiddeld op zaterdag wanneer ik er ben, in 2025?",
+      "answer_format": "map parking -> occupancy (0..1)",
+      "definition": "Use parking_bezetting (one row per parking per hour, vrije_plaatsen = free places) with parkings for the names. tijdstip is UTC: convert it to Europe/Brussels local time before taking days and hours. Occupancy = 1 - vrije_plaatsen / capaciteit, with the capacity valid on that day from parking_capaciteit (latest geldig_vanaf on or before the date), not the current capacity in parkings. A value of vrije_plaatsen unchanged for more than 6 hours in a row is a frozen feed: leave all hours of that run out. Saturdays of 2025, local hours 13, 14, 15 and 16. Mean occupancy over those hours."
+    }
+  ],
+  "assumptions": [
+    "The market visit is on Saturday afternoon, when the market is busiest: local hours 13 to 16."
+  ],
+  "open_questions": [],
+  "reason": ""
+}

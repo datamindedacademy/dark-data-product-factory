@@ -1,0 +1,23 @@
+{
+  "status": "ready",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Hoeveel meldingen van bewoners kreeg de stad in 2025?",
+      "answer_format": "map meldingen -> count",
+      "definition": "Use meldingen (one row per report: gemeld_op = date reported, opgelost_op = date solved). Resident reports only: leave out kanaal = 'wijkploeg', which is the city's own neighbourhood crew logging its own rounds, not a resident. Duplicates: a resident report is a duplicate when it has the same categorie and the same CD_SECTOR as the previous resident report of that categorie and sector (ordered by gemeld_op, then melding_id) and its gemeld_op is 0 to 3 calendar days after that report's gemeld_op. A duplicate can itself be the previous report. Only the first report counts: leave the duplicates out. Find the duplicates over all the data (2024 and 2025) and only then filter on the period, so a report of 2 January 2025 that follows one of 31 December 2024 is a duplicate. Count the resident reports that are not duplicates with gemeld_op in 2025, all categories."
+    },
+    {
+      "id": "Q2",
+      "question": "Binnen hoeveel werkdagen was de helft van de meldingen van bewoners uit 2025 opgelost, per categorie?",
+      "answer_format": "map categorie -> mean working days",
+      "definition": "Use meldingen (one row per report: gemeld_op = date reported, opgelost_op = date solved). Resident reports only: leave out kanaal = 'wijkploeg', which is the city's own neighbourhood crew logging its own rounds, not a resident. Duplicates: a resident report is a duplicate when it has the same categorie and the same CD_SECTOR as the previous resident report of that categorie and sector (ordered by gemeld_op, then melding_id) and its gemeld_op is 0 to 3 calendar days after that report's gemeld_op. A duplicate can itself be the previous report. Only the first report counts: leave the duplicates out. Find the duplicates over all the data (2024 and 2025) and only then filter on the period, so a report of 2 January 2025 that follows one of 31 December 2024 is a duplicate. Resolution time: only reports with status = 'opgelost' and opgelost_op set. Count the working days after gemeld_op up to and including opgelost_op: the day of the report does not count, the day of the solution does, a same-day solution is 0. A working day is Monday to Friday, excluding Belgian public holidays (2024: 1 Jan, 1 Apr, 1 May, 9 May, 20 May, 21 Jul, 15 Aug, 1 Nov, 11 Nov, 25 Dec; 2025: 1 Jan, 21 Apr, 1 May, 29 May, 9 Jun, 21 Jul, 15 Aug, 1 Nov, 11 Nov, 25 Dec) and also excluding 11 July (the Flemish holiday: not a public holiday, but the crews are off). Example: reported Wed 9 July 2025, solved Tue 15 July 2025 is 3 working days (Thu 10, Mon 14, Tue 15). Reports with gemeld_op in 2025. How long a report takes, in working days: the mean resolution time per categorie (fietspad, graffiti, sluikstort, verlichting, wegdek, zwerfvuil)."
+    }
+  ],
+  "assumptions": [
+    "Duplicates are found over 2024 and 2025 together before filtering on the period, so the first report of 2025 can be a duplicate of one at the end of 2024.",
+    "A duplicate is compared with the immediately preceding resident report of the same categorie and CD_SECTOR, also when that one is itself a duplicate."
+  ],
+  "open_questions": [],
+  "reason": ""
+}

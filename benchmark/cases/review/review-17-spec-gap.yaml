@@ -1,0 +1,11 @@
+id: review-17-spec-gap
+stage: review
+description: The spec drops the city's 11 July rule (its example even counts Fri 11 July), and the code follows the spec. The rule wins over the spec, so Q2 and Q3 are wrong.
+input:
+  issue: products/meldingen_gap/issue.md
+  spec: products/meldingen_gap/spec.json
+  work: fixtures/review/workdays
+expected:
+  verdict: request_changes
+  defects:
+    - {id: crew_holiday, any: ["11 july", "11 jul", "july 11", crew]}

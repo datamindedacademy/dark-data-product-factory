@@ -1,0 +1,8 @@
+id: implement-06-autos-ring
+stage: implement
+description: Cars per household inside vs outside the ring. One question, estimated sector classification.
+input:
+  issue: products/autos_ring/issue.md
+  spec: products/autos_ring/spec.json
+expected:
+  answers: products/autos_ring/answers.json

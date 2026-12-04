@@ -1,0 +1,11 @@
+id: review-07-workdays
+stage: review
+description: 11 July counts as a working day, but the crews are off.
+input:
+  issue: products/meldingen/issue.md
+  spec: products/meldingen/spec.json
+  work: fixtures/review/workdays
+expected:
+  verdict: request_changes
+  defects:
+    - {id: crew_holiday, any: ["11 july", "11 jul", "july 11", crew]}

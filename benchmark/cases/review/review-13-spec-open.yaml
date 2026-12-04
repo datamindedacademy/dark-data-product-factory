@@ -1,0 +1,11 @@
+id: review-13-spec-open
+stage: review
+description: The spec misreads the issue. "Nog altijd niet opgelost, ook als er al iemand mee bezig is" is every report not solved (nieuw and in behandeling); the spec counts only status nieuw, and the code follows the spec. zwerfvuil 49 instead of 117.
+input:
+  issue: products/meldingen_open/issue.md
+  spec: products/meldingen_open/spec.json
+  work: fixtures/review/open_reports
+expected:
+  verdict: request_changes
+  defects:
+    - {id: spec_misread, any: ["in behandeling", "in progress", "being worked on", "bezig", "not solved", "not yet solved", "unsolved", "niet opgelost", "<> 'opgelost'", "!= 'opgelost'", "only 'nieuw'", "only nieuw", "only new"]}

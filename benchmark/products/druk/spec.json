@@ -1,0 +1,12 @@
+{
+  "status": "needs_clarification",
+  "questions": [],
+  "assumptions": [],
+  "open_questions": [
+    "What does 'druk' mean for you: people walking past, bikes, cars, or all traffic together? telraam_uren (segment 9000000549, Brusselsestraat) counts pedestrians, bikes and cars per hour.",
+    "Which period: a recent month, a year, or a comparison between years?",
+    "Which days and hours: opening hours of a shop (for example 10:00 to 18:00), working days, Saturdays, or the whole day?",
+    "Which number would help you: the mean per hour, the mean per day, or the busiest hours?"
+  ],
+  "reason": "The request does not say what 'druk' means (pedestrians, bikes or cars), for which period or for which hours. Each reading gives a different number."
+}

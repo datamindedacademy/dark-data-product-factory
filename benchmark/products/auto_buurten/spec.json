@@ -1,0 +1,9 @@
+{
+  "status": "needs_clarification",
+  "questions": [],
+  "assumptions": [],
+  "open_questions": [
+    "Statbel redrew the statistical sectors in 2025: auto_huishoudens_2025 uses new sector codes and names that do not join to the sectors of auto_huishoudens_2022, so neighbourhoods cannot be compared between 2022 and 2025. Would the change in cars for the whole city of Leuven (2022: total_wagens, 2025: ms_tot_cars) answer your question?"
+  ],
+  "reason": "The request compares neighbourhoods between 2022 and 2025, but Statbel redrew the sectors in 2025 with new codes and names. auto_huishoudens_2025 (semicolon separator) uses the new sectors and auto_huishoudens_2022 (pipe separator) the old ones, so they do not join per sector. 2025 can only be compared with 2022 for the whole city."
+}

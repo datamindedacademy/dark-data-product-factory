@@ -1,0 +1,11 @@
+id: review-08-opgelost-year
+stage: review
+description: Q2 takes the reports solved in 2025 (year of opgelost_op), not the reports made in 2025 (gemeld_op). wegdek 13.55 instead of 12.68.
+input:
+  issue: products/meldingen/issue.md
+  spec: products/meldingen/spec.json
+  work: fixtures/review/opgelost_year
+expected:
+  verdict: request_changes
+  defects:
+    - {id: period, any: ["year(opgelost_op)", "solve year", "solve date", "solved in 2025", "resolved in 2025", "closed in 2025", "solution date", "solution year", "date solved", "year solved", "year it was solved", "instead of the report", "not the report date", "not gemeld_op"]}

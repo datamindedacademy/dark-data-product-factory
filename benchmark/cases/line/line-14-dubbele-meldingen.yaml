@@ -1,0 +1,32 @@
+id: line-14-dubbele-meldingen
+stage: line
+question: Hoeveel meldingen van bewoners over zwerfvuil uit 2025 waren dubbel, een probleem dat al eerder gemeld was?
+answer: >-
+  233: of the 1108 resident reports about zwerfvuil from 2025 (no wijkploeg), 233 came in the same
+  category and sector at most 3 days after an earlier resident report (also one from late 2024), so 875
+  count. The resident_reports model keeps only the first reports: the duplicates are the difference
+  with the raw table.
+tags: [meldingen]
+grading:
+  type: number
+  value: 233
+# DuckDB, run from the repository root
+sql: |
+  with r as (
+    select *, gemeld_op - lag(gemeld_op) over (partition by categorie, CD_SECTOR
+                                               order by gemeld_op, melding_id) <= 3 as duplicate
+    from 'data/raw/meldingen.csv' where kanaal <> 'wijkploeg'
+  )
+  select count(*) as value from r
+  where duplicate and categorie = 'zwerfvuil' and year(gemeld_op) = 2025
+#
+# What each mistake gives: same-day reports not counted as duplicates -> 198; duplicates measured
+# from the first report of a cluster instead of the previous report -> 214.
+#
+# Commands:
+#   factory bench check benchmark/cases/line/line-14-dubbele-meldingen.yaml
+#       -> valid, nothing=0.00, right answer=1.00
+#   line.yaml stations [intake, implement] (no review), 7 runs: 6x 233, 1x 198 -> 0.86
+#   factory bench run line --case line-14 --repeats 4 --label with-review
+#       -> 198, 214, 214, 233: 0.25. Review approved 198 and 214 ("matches an independent
+#          recomputation"), so review + rework did not rescue the wrong runs.

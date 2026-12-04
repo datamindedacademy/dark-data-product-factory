@@ -1,0 +1,17 @@
+{
+  "status": "ready",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Hoeveel auto's per huishouden zijn er gemiddeld in de sectoren binnen de ring van Leuven, en hoeveel in de sectoren buiten de ring?",
+      "answer_format": "map zone -> cars per household",
+      "definition": "Use auto_huishoudens_2025 (one row per sector, cd_sector, ms_tot_hh = households, ms_tot_cars = cars). Inside the ring (R23) = every sector of deelgemeente Leuven (cd_sector LIKE '24062A%') except Galgeberg (24062A61K), which lies outside it: 41 sectors. Outside the ring = every other sector of Leuven, Kessel-Lo, Heverlee, Wilsele and Wijgmaal: 89 sectors. Leave out 24062ZZZZ (not locatable): it is in neither group. Cars per household = SUM(ms_tot_cars) / SUM(ms_tot_hh) per zone."
+    }
+  ],
+  "assumptions": [
+    "The ring is the R23 (the vesten). Which sector lies inside it comes from the share of each sector's area inside the convex hull of the R23 road segments in OpenStreetMap; every sector is at least 80% or at most 7% inside, so no sector is a borderline case.",
+    "Using the 2025 data (most recent year available)."
+  ],
+  "open_questions": [],
+  "reason": ""
+}

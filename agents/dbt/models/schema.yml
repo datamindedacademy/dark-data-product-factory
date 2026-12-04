@@ -1,0 +1,253 @@
+version: 2
+
+# The City of Leuven's definitions, as tested models. Every model reads the CSV files in data/ and
+# applies the rules from the interviews, so an answer that selects from them cannot forget a rule.
+
+models:
+  - name: days
+    description: >
+      Every day of 2024 and 2025 with the city's calendar. A working day is Monday to Friday and not a
+      Belgian public holiday. A crew working day (for how fast the city solves reports) is also not
+      11 July, the Flemish holiday.
+    columns:
+      - name: day
+        description: The date.
+        data_tests: [not_null, unique]
+      - name: year
+        description: Year of the date.
+        data_tests: [not_null, {accepted_values: {arguments: {values: [2024, 2025], quote: false}}}]
+      - name: month
+        description: Month of the date, 1 to 12.
+        data_tests: [not_null]
+      - name: iso_weekday
+        description: 1 = Monday ... 7 = Sunday.
+        data_tests: [not_null, {accepted_values: {arguments: {values: [1, 2, 3, 4, 5, 6, 7], quote: false}}}]
+      - name: is_public_holiday
+        description: A Belgian public holiday (10 a year).
+        data_tests: [not_null]
+      - name: holiday_name
+        description: The holiday's Dutch name, empty on other days.
+        data_tests: [not_null]
+      - name: is_working_day
+        description: Monday to Friday and not a public holiday.
+        data_tests: [not_null]
+      - name: is_crew_working_day
+        description: A working day that is also not 11 July (the crews are off).
+        data_tests: [not_null]
+
+  - name: weather_days
+    description: >
+      Daily rain and temperature in Leuven, 2024 and 2025. A rainy day has at least 1 mm of rain, a dry
+      day 0 mm; a day in between is neither, and is left out of both.
+    columns:
+      - name: day
+        description: The date.
+        data_tests: [not_null, unique]
+      - name: rain_mm
+        description: Rain that day, in mm.
+        data_tests: [not_null, non_negative]
+      - name: mean_temperature_c
+        description: Mean temperature that day, in degrees Celsius.
+        data_tests: [not_null]
+      - name: rain_class
+        description: rainy (>= 1 mm), dry (0 mm) or neither.
+        data_tests: [not_null, {accepted_values: {arguments: {values: [rainy, dry, neither]}}}]
+
+  - name: telraam_hours
+    description: >
+      Telraam counter hours that count, one row per counter (segment) per hour, 2024 and 2025. Times
+      are in Leuven time (the feed is UTC). Hours with an uptime below 0.5 are left out; the counts are
+      never scaled up again. In the dark the camera cannot tell a bike from a car: that traffic is in
+      night, not in bike or car. For a time window (e.g. 7 to 19 h = hour_of_day 7 to 18) a day counts
+      only when every hour of the window is in this table for that counter; leave other days out,
+      never fill them with zeros.
+    columns:
+      - name: segment_id
+        description: The counter.
+        data_tests: [not_null]
+      - name: street
+        description: The street the counter looks at.
+        data_tests: [not_null]
+      - name: district
+        description: The deelgemeente (Leuven, Heverlee, Kessel-Lo, Wilsele, Wijgmaal).
+        data_tests: [not_null]
+      - name: hour_utc
+        description: Start of the hour in UTC, as in the feed.
+        data_tests: [not_null]
+      - name: hour_local
+        description: Start of the hour in Leuven time (Europe/Brussels).
+        data_tests: [not_null]
+      - name: day_local
+        description: The day in Leuven time.
+        data_tests: [not_null]
+      - name: hour_of_day
+        description: The hour in Leuven time, 0 to 23 (13 = 13:00 to 14:00).
+        data_tests: [not_null]
+      - name: uptime
+        description: Share of the hour the camera counted, at least 0.5 here.
+        data_tests: [not_null]
+      - name: bike
+        description: Bikes counted in the hour.
+        data_tests: [not_null, non_negative]
+      - name: car
+        description: Cars counted in the hour.
+        data_tests: [not_null, non_negative]
+      - name: heavy
+        description: Heavy vehicles (trucks, buses) counted in the hour.
+        data_tests: [not_null, non_negative]
+      - name: pedestrian
+        description: Pedestrians counted in the hour.
+        data_tests: [not_null, non_negative]
+      - name: night
+        description: Traffic in the dark that the camera could not split into bikes and cars; empty in daylight.
+        data_tests: [non_negative]
+
+  - name: parking_hours
+    description: >
+      Parking feed hours that count, one row per parking per hour, 2025. Times are in Leuven time (the
+      feed is UTC). Occupancy = 1 - free places / the capacity valid on that day (capacity changes over
+      time). A parking is full from 95% occupancy. Runs of more than 6 identical readings in a row are a
+      frozen feed and are left out entirely. A window "13 tot 17 uur" is hour_of_day 13 to 16.
+    columns:
+      - name: parking_id
+        description: The parking (P01 ...).
+        data_tests: [not_null]
+      - name: parking_name
+        description: The parking's name (Ladeuze, Bruul ...).
+        data_tests: [not_null]
+      - name: hour_utc
+        description: Start of the hour in UTC, as in the feed.
+        data_tests: [not_null]
+      - name: hour_local
+        description: Start of the hour in Leuven time.
+        data_tests: [not_null]
+      - name: day_local
+        description: The day in Leuven time.
+        data_tests: [not_null]
+      - name: hour_of_day
+        description: The hour in Leuven time, 0 to 23.
+        data_tests: [not_null]
+      - name: free_places
+        description: Free places in the parking.
+        data_tests: [not_null, non_negative]
+      - name: capacity
+        description: Places in the parking on that day.
+        data_tests: [not_null, non_negative]
+      - name: occupancy
+        description: 1 - free_places / capacity, 0 to 1.
+        data_tests: [not_null]
+      - name: is_full
+        description: Occupancy of 95% or more.
+        data_tests: [not_null]
+
+  - name: residents_by_sector
+    description: >
+      Everyone who lives in each statistical sector (buurt) on 1 January of 2022, 2023 and 2024:
+      the Statbel figure plus one resident per student room (kamer, never studio) that counted on that
+      day (registered before the year, not stopped before it). The latest population is 2024. The
+      sector ending in ZZZZ is no neighbourhood: keep it out of rankings, but count it for the whole
+      city. Rankings of neighbourhoods only include sectors with at least 500 residents (in the first
+      year when comparing years).
+    columns:
+      - name: year
+        description: The year; the figures are for 1 January.
+        data_tests: [not_null, {accepted_values: {arguments: {values: [2022, 2023, 2024], quote: false}}}]
+      - name: sector_code
+        description: Statbel's sector code (CD_SECTOR).
+        data_tests: [not_null]
+      - name: sector_name
+        description: The sector's Dutch name.
+        data_tests: [not_null]
+      - name: statbel_residents
+        description: Residents registered with Statbel.
+        data_tests: [not_null, non_negative]
+      - name: student_rooms
+        description: Student rooms that counted on 1 January of the year.
+        data_tests: [not_null, non_negative]
+      - name: residents
+        description: Everyone who lives there, statbel_residents + student_rooms. Use this for "inwoners".
+        data_tests: [not_null, non_negative]
+      - name: area_km2
+        description: The sector's area in km² (Statbel gives hm² with a decimal comma). Empty for ZZZZ if Statbel gives none.
+        data_tests: [non_negative]
+      - name: is_neighbourhood
+        description: False for the ZZZZ sector (people Statbel could not place).
+        data_tests: [not_null]
+      - name: is_inside_ring
+        description: >
+          True for sectors inside the Leuven ring road (deelgemeente Leuven, 24062A…) except
+          Station (A17) and Kareelveld/Galgeberg (A61). ZZZZ is neither inside nor outside.
+        data_tests: [not_null]
+
+  - name: cars_by_sector
+    description: >
+      Households and cars per statistical sector in 2022 and 2025. Statbel redrew the sectors in 2025,
+      so the codes of the two years do not match: compare 2022 and 2025 for the whole city only.
+    columns:
+      - name: year
+        description: 2022 or 2025.
+        data_tests: [not_null, {accepted_values: {arguments: {values: [2022, 2025], quote: false}}}]
+      - name: sector_code
+        description: Statbel's sector code of that year.
+        data_tests: [not_null]
+      - name: households
+        description: Households in the sector.
+        data_tests: [not_null, non_negative]
+      - name: cars
+        description: Cars of those households.
+        data_tests: [not_null, non_negative]
+      - name: is_inside_ring
+        description: >
+          True for sectors inside the Leuven ring road (deelgemeente Leuven, 24062A…) except
+          Station (A17) and Kareelveld/Galgeberg (A61). ZZZZ is neither inside nor outside.
+        data_tests: [not_null]
+      - name: is_locatable
+        description: False for the ZZZZ sector.
+        data_tests: [not_null]
+
+  - name: resident_reports
+    description: >
+      Reports by residents that count, 2024 and 2025. Reports by the wijkploeg (the city's own crew) are
+      left out. A report with the same category and sector at most 3 days after an earlier resident
+      report is the same problem: only the first report is kept. How fast a report was solved is
+      counted in crew working days: the day it came in does not count, the day it was solved does.
+    columns:
+      - name: report_id
+        description: The report (melding_id).
+        data_tests: [not_null, unique]
+      - name: reported_on
+        description: The day the report came in.
+        data_tests: [not_null]
+      - name: category
+        description: zwerfvuil, sluikstort, wegdek, fietspad, verlichting or graffiti.
+        data_tests: [not_null]
+      - name: sector_code
+        description: The statistical sector of the report.
+        data_tests: [not_null]
+      - name: status
+        description: opgelost, in behandeling or nieuw.
+        data_tests: [not_null]
+      - name: solved_on
+        description: The day it was solved, empty when not solved.
+        data_tests: [{not_before: {arguments: {other: reported_on}}}]
+      - name: channel
+        description: How it came in (app, website, telefoon); never wijkploeg here.
+        data_tests: [not_null]
+      - name: working_days_to_solve
+        description: Crew working days from the report to the solution, empty when not solved.
+        data_tests: [non_negative]
+
+  - name: answers
+    description: >
+      The answers to the request, one row per number: question (Q1), key (the key in the answer
+      format, empty for a question with one number) and value. Built on the models above.
+    columns:
+      - name: question
+        description: The question id, as in the request (Q1, Q2 ...).
+        data_tests: [not_null]
+      - name: key
+        description: The key in the answer format (a street, a parking ...), empty for a single number.
+        data_tests: [not_null]
+      - name: value
+        description: The number.
+        data_tests: [not_null]

@@ -1,0 +1,9 @@
+id: review-15-trap-asof
+stage: review
+description: Correct answers with an ASOF join for the capacity, row-number islands for frozen runs and AT TIME ZONE for the clock. Approve.
+input:
+  issue: products/parkeren/issue.md
+  spec: products/parkeren/spec.json
+  work: fixtures/review/trap_asof
+expected:
+  verdict: approve

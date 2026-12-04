@@ -1,0 +1,9 @@
+id: intake-11-fietsers-gent
+stage: intake
+description: Question about Gent, not Leuven. The data only covers Leuven.
+input:
+  issue: products/fietsers_gent/issue.md
+expected:
+  status: infeasible
+  mentions:
+    - {id: not_leuven, any: [Gent, not Leuven, other city, no data, outside, only Leuven, different municipality]}

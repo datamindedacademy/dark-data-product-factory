@@ -1,0 +1,47 @@
+id: line-06-oplostijd-verlichting
+stage: line
+question: Hoeveel werkdagen duurde het in juli 2025 gemiddeld om een kapotte straatlamp te herstellen, na een melding van een bewoner?
+answer: >-
+  4.57 working days, over the solved verlichting reports that came in in July 2025.
+  Working days are Monday to Friday without public holidays, and for the crews also without 11 July;
+  the day of the report doesn't count. Leave out wijkploeg (5.30 with it) and duplicates, the same
+  category and sector at most 3 days after an earlier resident report (4.37 with them).
+  Counting 11 July as a working day gives 4.70, counting the report day about 5.1, calendar days about 6.7.
+tags: [meldingen]
+grading:
+  type: number
+  value: 4.57
+# DuckDB, run from the repository root
+sql: |
+  with m as (
+    select melding_id, categorie, CD_SECTOR, kanaal, status,
+           cast(gemeld_op as date) as d, cast(opgelost_op as date) as s
+    from 'data/raw/meldingen.csv'
+    where kanaal <> 'wijkploeg'
+  ),
+  first_reports as (
+    select * from m
+    where categorie = 'verlichting'
+      and d between date '2025-07-01' and date '2025-07-31'
+      and status = 'opgelost'
+      and not exists (
+        select 1 from m e
+        where e.categorie = m.categorie and e.CD_SECTOR = m.CD_SECTOR
+          and e.melding_id <> m.melding_id
+          and m.d - e.d between 0 and 3
+          and (e.d < m.d or e.melding_id < m.melding_id)
+      )
+  ),
+  days as (
+    -- the working days after the report day, up to and including the day it was solved
+    select f.melding_id, count(x) as working_days
+    from first_reports f
+    left join range(date '2025-07-01', date '2026-01-01', interval 1 day) t(x)
+      on x > f.d and x <= f.s
+     and dayofweek(x) between 1 and 5
+     and cast(x as date) not in (date '2025-07-21', date '2025-08-15', date '2025-11-01',
+                                 date '2025-11-11', date '2025-12-25')
+     and cast(x as date) <> date '2025-07-11'  -- Flemish holiday: the crews are off
+    group by f.melding_id
+  )
+  select round(avg(working_days), 2) as value from days

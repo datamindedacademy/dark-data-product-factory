@@ -1,0 +1,9 @@
+id: review-14-trap-pandas
+stage: review
+description: Correct answers from pandas and numpy busday_count instead of SQL (both ends shifted a day to count after the report up to the solution). Approve.
+input:
+  issue: products/meldingen/issue.md
+  spec: products/meldingen/spec.json
+  work: fixtures/review/trap_pandas
+expected:
+  verdict: approve

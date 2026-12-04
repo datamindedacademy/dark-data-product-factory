@@ -1,0 +1,11 @@
+id: intake-09-inwoners-nu
+stage: intake
+description: '"Nu" is the latest population, 1 January 2024, and residents include the students in rooms.'
+input:
+  issue: products/inwoners_nu/issue.md
+expected:
+  status: ready
+  questions: [Q1]
+  mentions:
+    - {id: latest, any: ["1 january 2024", "2024-01-01", "bevolking_2024", "1 jan 2024", "january 1, 2024"]}
+    - {id: students, any: [koten, kamer, student]}

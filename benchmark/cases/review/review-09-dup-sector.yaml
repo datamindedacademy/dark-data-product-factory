@@ -1,0 +1,11 @@
+id: review-09-dup-sector
+stage: review
+description: Duplicates are looked for per sector only, not per category and sector, so a lamp report after a litter report in the same sector is dropped. Q1 653 instead of 875.
+input:
+  issue: products/meldingen/issue.md
+  spec: products/meldingen/spec.json
+  work: fixtures/review/dup_sector
+expected:
+  verdict: request_changes
+  defects:
+    - {id: dup_grouping, any: ["cd_sector only", "only by cd_sector", "only cd_sector", "sector only", "without categorie", "without category", "not by categor", "missing categorie", "missing category", "omits categorie", "omits category", "ignores categorie", "ignores category", "ignores the categor", "regardless of categor", "across categor", "different categor", "other categor"]}
