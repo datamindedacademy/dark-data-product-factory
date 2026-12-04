@@ -128,7 +128,7 @@ def build_answers_tool(workspace: Path):
         import duckdb
         con = duckdb.connect(str(ws / DB), read_only=True)
         try:
-            rows = con.execute("select question, key, value from answers").fetchall()
+            rows = con.execute("select question, key, cast(value as double) as value from answers").fetchall()
         finally:
             con.close()
         found: dict = {}
