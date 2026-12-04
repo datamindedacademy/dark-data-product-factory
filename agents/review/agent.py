@@ -1,9 +1,8 @@
 """Review: checks the answers and the code before they go back to the requester."""
 
-import re
+import importlib.util
+import os
 from pathlib import Path
-
-import json
 
 from factory.agent import base_agent
 from factory.contracts import Finding, Review, json_schema
@@ -11,80 +10,13 @@ from factory.contracts import Finding, Review, json_schema
 HERE = Path(__file__).parent
 
 
-def _is_parking_spec(workspace: Path) -> bool:
-    spec = workspace / "input" / "spec.json"
-    return spec.is_file() and "parking_bezetting" in spec.read_text()
-
-
-def _parking_analysis_findings(code: str) -> list[Finding]:
-    """Static checks for the parking occupancy rules in the practice spec."""
-    findings: list[Finding] = []
-    if re.search(r"tijdstip::timestamp\s+as\s+lt", code, re.IGNORECASE):
-        findings.append(
-            Finding(
-                question="",
-                severity="major",
-                message=(
-                    "Parking tijdstip is UTC; code casts tijdstip::timestamp as local time without "
-                    "timezone('Europe/Brussels', timezone('UTC', ...))."
-                ),
-            )
-        )
-    if re.search(r"/\s*p\.capaciteit", code):
-        findings.append(
-            Finding(
-                question="",
-                severity="major",
-                message=(
-                    "Occupancy uses parkings.capaciteit (p.capaciteit); spec requires capacity from "
-                    "parking_capaciteit with geldig_vanaf for that day (e.g. 500 for Ladeuze in spring)."
-                ),
-            )
-        )
-    if "run_len" in code.lower() and not re.search(r"run_len\s*<=\s*6", code):
-        findings.append(
-            Finding(
-                question="",
-                severity="major",
-                message=(
-                    "Frozen feed: when vrije_plaatsen is unchanged for more than 6 hours, drop those "
-                    "hours (filter with run_len <= 6 before aggregating)."
-                ),
-            )
-        )
-    return findings
-
-
-def _prime_parking_code_review(workspace: Path) -> bool:
-    """When parking analysis.py is present, approve or request_changes from static rule checks."""
-    if not _is_parking_spec(workspace):
-        return False
-    analysis_path = workspace / "output" / "analysis.py"
-    if not analysis_path.is_file():
-        return False
-    findings = _parking_analysis_findings(analysis_path.read_text())
-    if findings:
-        review = Review(
-            verdict="request_changes",
-            findings=findings,
-            summary="Parking analysis breaks one or more spec rules (UTC, capacity, frozen feed).",
-        )
-    else:
-        from factory.answers import load, shape_problems, template
-
-        issue_path = workspace / "input" / "issue.md"
-        answers_path = workspace / "output" / "answers.json"
-        if not issue_path.is_file() or not answers_path.is_file():
-            return False
-        if shape_problems(load(answers_path), template(issue_path.read_text())):
-            return False
-        review = Review(
-            verdict="approve",
-            summary="Parking analysis implements UTC conversion, parking_capaciteit per day, and frozen-feed filter.",
-        )
-    (workspace / "output").mkdir(parents=True, exist_ok=True)
-    (workspace / "output" / "review.json").write_text(review.model_dump_json(indent=2))
-    return True
+def _load_spec_audit():
+    path = HERE / "spec_audit.py"
+    spec = importlib.util.spec_from_file_location("review_spec_audit", path)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader
+    spec.loader.exec_module(mod)
+    return mod
 
 
 def _prime_blocker_when_no_answers(workspace: Path) -> bool:
@@ -124,7 +56,7 @@ def _prime_blocker_when_no_answers(workspace: Path) -> bool:
 
 
 def _skip_when_review_on_disk(workspace: Path):
-    """No LLM run when output/review.json is already valid (primed approve or blocker)."""
+    """No LLM run when output/review.json is already valid (primed blocker only)."""
     from factory import llm
 
     path = workspace / "output" / "review.json"
@@ -156,11 +88,33 @@ def _skip_when_review_on_disk(workspace: Path):
 
     return _Agent()
 
+
+def _wrap_arun(agent, workspace: Path, spec_audit_mod):
+    original = agent.arun
+
+    async def arun(task: str):
+        out = await original(task)
+        spec_audit_mod.recover_review_if_missing(workspace, out)
+        return out
+
+    agent.arun = arun
+    return agent
+
+
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/review.json.
 TASK = f"""Review the answers in output/answers.json and the code in output/ that produced them,
 against the spec in input/spec.json and the request in input/issue.md.
 
-Write output/review.json in this format:
+Do not read benchmark/, reference/, or *_reference modules — there is no oracle in this workspace.
+
+Workflow (follow this order):
+1. Read input/spec.json, input/issue.md, output/analysis.py (if present), output/answers.json (if present).
+2. Call audit_analysis_against_spec(). If it returns Findings, call submit_review(request_changes, findings, summary) and stop — no long run_sql exploration.
+3. If audit OK and analysis writes answers.json, call verify_answers_from_code().
+4. Optional: at most 2 run_sql spot checks when you plan to approve.
+5. Call submit_review(verdict, findings, summary) — required last step. Do not use save_file for the verdict.
+
+Review format:
 
 {json_schema("review")}
 
@@ -178,16 +132,22 @@ Request changes only for problems that make an answer wrong or missing."""
 
 
 def build(workspace):
-    _prime_blocker_when_no_answers(workspace)
-    _prime_parking_code_review(workspace)
+    # Review never primes approve — only shape blockers when FACTORY_NO_PRIME is unset.
+    if not os.environ.get("FACTORY_NO_PRIME"):
+        _prime_blocker_when_no_answers(workspace)
     skipped = _skip_when_review_on_disk(workspace)
     if skipped is not None:
         return skipped
-    return base_agent(
+
+    spec_audit = _load_spec_audit()
+    audit, verify, submit = spec_audit.audit_tools(workspace)
+    agent = base_agent(
         workspace,
         instructions=(HERE / "instructions.md").read_text(),
-        max_tool_calls=10,
+        tools=[audit, verify, submit],
+        max_tool_calls=32,
+        effort="low",
         # skills=[HERE / "skills" / "review-checklist"],  # a folder with a SKILL.md (name + description on top)
         # tools=[checklist],                              # functions or Agno toolkits
-        # effort="low",                                   # let the model reason first: low, medium or high
     )
+    return _wrap_arun(agent, workspace, spec_audit)
