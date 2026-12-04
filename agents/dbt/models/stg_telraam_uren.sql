@@ -1,0 +1,1 @@
+select * from read_csv('data/telraam_uren.csv')

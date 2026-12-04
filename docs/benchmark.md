@@ -133,6 +133,7 @@ Practise that on a public request:
 ```bash
 factory line --issue benchmark/products/buurten/issue.md
 factory score                 # the latest line run; or factory score runs/<a line run>
+make ask                      # interactive custom question (scripts/ask.sh)
 ```
 
 ## Keyword graders

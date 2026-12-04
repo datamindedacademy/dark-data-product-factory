@@ -1,0 +1,8 @@
+id: line-08-lampen-juli-gemiddeld
+stage: line
+question: Hoeveel werkdagen duurde het gemiddeld om de meldingen van bewoners over straatverlichting uit juli 2025 op te lossen? Tel elke opgeloste melding afzonderlijk.
+answer: 4.368 crew working days (166 days over 38 solved resident lighting reports, wijkploeg excluded). Ignoring 11 July gives 4.579, calendar days give 6.711, including wijkploeg gives 4.913.
+tags: [kalender, meldingen]
+grading:
+  type: number
+  value: 4.368

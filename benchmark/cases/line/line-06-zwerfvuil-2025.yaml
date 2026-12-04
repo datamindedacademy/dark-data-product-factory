@@ -1,0 +1,8 @@
+id: line-06-zwerfvuil-2025
+stage: line
+question: Hoeveel meldingen van bewoners over zwerfvuil waren er in 2025?
+answer: Resident reports only (exclude wijkploeg), categorie zwerfvuil, year 2025.
+tags: [meldingen, citizen-reports]
+grading:
+  type: number
+  value: 963

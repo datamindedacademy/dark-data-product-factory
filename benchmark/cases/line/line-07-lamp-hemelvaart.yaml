@@ -1,0 +1,8 @@
+id: line-07-lamp-hemelvaart
+stage: line
+question: Hoeveel werkdagen had de stad nodig om melding M06236 op te lossen, de kapotte verlichting die op 28 mei 2025 via de app gemeld werd?
+answer: 2 working days. Reported Wednesday 28 May, solved Monday 2 June. The report day does not count; Thursday 29 May is Ascension, a public holiday; Friday 30 = 1; Monday 2 June = 2. Counting all weekdays gives 3, calendar days 5.
+tags: [kalender, meldingen]
+grading:
+  type: number
+  value: 2

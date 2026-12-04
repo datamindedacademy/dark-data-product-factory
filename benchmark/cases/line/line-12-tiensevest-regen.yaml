@@ -1,0 +1,8 @@
+id: line-12-tiensevest-regen
+stage: line
+question: Hoeveel fietsers passeren er gemiddeld op een regenachtige gewone werkdag in 2025 tussen 7 en 19 uur in de Tiensevest?
+answer: 1701.4 bikes per day. Rain day is at least 1 mm; working days exclude the 2025 public holidays; local time with summer time; hours with uptime below 0.5 are invalid and a day with any invalid hour in the window is dropped, not zero-filled.
+tags: [telraam, weather, calendars]
+grading:
+  type: number
+  value: 1701.3888405797102

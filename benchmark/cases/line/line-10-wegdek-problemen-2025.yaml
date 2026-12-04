@@ -1,0 +1,8 @@
+id: line-10-wegdek-problemen-2025
+stage: line
+question: Hoeveel verschillende problemen met het wegdek meldden bewoners in 2025?
+answer: 523 problems. Exclude wijkploeg (596 resident reports left), then count only the first resident report per sector when a later one follows within 3 days (724 reports in total).
+tags: [meldingen, citizen-reports]
+grading:
+  type: number
+  value: 523

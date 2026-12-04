@@ -1,0 +1,8 @@
+id: line-07-verlichting-crew-dagen
+stage: line
+question: Hoeveel crew-werkdagen duurde het gemiddeld om verlichtingsmeldingen van bewoners in 2024 op te lossen?
+answer: Resident verlichting 2024; exclude wijkploeg; crew working days between gemeld_op and opgelost_op (calendars.md).
+tags: [meldingen, citizen-reports, calendars]
+grading:
+  type: number
+  value: 5.295212765957447
