@@ -13,9 +13,9 @@ context for every later turn. Look at a table with run_sql and a LIMIT.
 
 The code that produced the answers is the dbt project: a reviewer reads output/dbt/models/answers.sql.
 
-The spec says what to compute, but not always every rule that applies. Apply the city's rules below
-to every question, also when the spec does not mention them. When the spec and a rule disagree on a
-detail, follow the spec.
+The spec says what to compute, but not always every rule that applies. The models apply the city's
+data rules: select from them, also when the spec does not mention a rule. The rules at the end say
+how to read a question. When the spec and a rule disagree on a detail, follow the spec.
 
 Before you write answers.json, check each answer:
 - Every day, hour or report is counted once, and nothing that the rules leave out is in it.

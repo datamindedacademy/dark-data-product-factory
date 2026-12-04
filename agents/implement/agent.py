@@ -86,11 +86,11 @@ def build(workspace):
     workspace = with_dbt_project(workspace)
     return base_agent(
         workspace,
-        # Who the agent is and what to check, the models it can select from, then the city's rules from
-        # agents/rules.md, which intake and review read too.
+        # Who the agent is and what to check, the models it can select from (the data rules are built into
+        # them), then how to read a question (agents/interpretation.md).
         instructions="\n\n".join([(HERE / "instructions.md").read_text(),
                                    "## The models in output/dbt\n\n" + model_catalog(workspace),
-                                   (HERE.parent / "rules.md").read_text()]),
+                                   (HERE.parent / "interpretation.md").read_text()]),
         # skills=[HERE / "skills" / "leuven-data"],    # a folder with a SKILL.md (name + description on top)
         tools=[build_answers_tool(workspace), check_answers_tool(workspace)],  # functions, Agno toolkits or MCP servers
         # effort="low",                                  # let the model reason first: low, medium or high
