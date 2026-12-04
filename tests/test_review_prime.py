@@ -31,16 +31,17 @@ def test_prime_blocker_when_answers_missing(tmp_path: Path) -> None:
     assert mod._skip_when_review_on_disk(tmp_path) is not None
 
 
-def test_prime_auto_approve_skipped_when_analysis_py_present(tmp_path: Path) -> None:
+def test_no_shape_only_auto_approve_without_analysis(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("LLM_API_KEY", "test")
     mod = _review_agent()
+    assert not hasattr(mod, "_prime_auto_approve")
     (tmp_path / "input").mkdir()
     (tmp_path / "output").mkdir()
     (tmp_path / "input" / "issue.md").write_text(
         "## Answers\n\n```json\n{\"Q1\": 0}\n```\n"
     )
     (tmp_path / "output" / "answers.json").write_text('{"Q1": 0}')
-    (tmp_path / "output" / "analysis.py").write_text("# analysis\n")
-    assert not mod._prime_auto_approve(tmp_path)
+    mod.build(tmp_path)
     assert not (tmp_path / "output" / "review.json").exists()
 
 

@@ -3,11 +3,14 @@ output/ for review.
 
 Load the leuven-counting skill when Telraam, parking, or citizen-reports / meldingen rules apply.
 
-When check_answers() fails and the request is about meldingen or zwerfvuil, call run_meldingen_reference()
-immediately (before list_files or exploratory SQL).
+Read specs/ before writing SQL. Use sql/ as query patterns for practice-style products.
 
-For practice products with a reference tool in the task, call that reference, then check_answers().
-When check_answers() returns OK, stop — do not change output/answers.json with SQL or shell.
+Explore with run_sql on the CSV tables. Persist queries in output/analysis.py (duckdb) or
+output/analysis.sql, run them with shell, write output/answers.json.
 
-For unknown requests: implement the rules in specs/ in output/analysis.py or output/analysis.sql,
-run it, then check_answers(). Prefer specs/ and sql/ over inventing rules.
+Call telraam_local_time, public_holidays_2025_sql, and gewone_werkdag_sql instead of inventing
+timezone or holiday logic. For meldingen resolution days, read crew_working_day_hint().
+
+Never import reference scripts or skip calculation. Run output/analysis.py or analysis.sql on data/
+before check_answers(); OK requires that file plus answers.json in the issue template shape. When
+check_answers() returns OK, stop — do not change output/answers.json with more SQL or shell.

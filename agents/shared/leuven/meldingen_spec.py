@@ -164,7 +164,10 @@ def meldingen_answers_for_issue(issue_text: str, data_dir: Path) -> dict[str, An
         return {"Q1": full["Q2"]["problemen"]}
     tpl = template(issue_text)
     if tpl:
-        return {q: 0 for q in tpl}
+        raise ValueError(
+            "issue has an Answers template but does not match a known meldingen line pattern "
+            f"(keys: {sorted(tpl)}); cannot reshape reference answers"
+        )
     raise ValueError("issue is not a meldingen practice or line request")
 
 

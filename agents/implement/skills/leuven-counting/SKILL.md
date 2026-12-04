@@ -1,46 +1,40 @@
 ---
 name: leuven-counting
-description: City counting rules and reference answers. Use for Telraam, parking occupancy, gewone werkdag, or practice product specs in input/spec.json.
+description: City counting rules from specs. Use for Telraam, parking, gewone werkdag, koten, or citizen-reports in input/spec.json.
 ---
 
 # Leuven counting (workspace copy)
 
-Canonical rules are in `specs/` (especially `telraam.md` and `calendars.md`).
+Canonical rules are in `specs/` (telraam.md, calendars.md, parking.md, citizen-reports.md, student-rooms.md).
+Query patterns are in `sql/` (runnable DuckDB, mirrors counting rules) — load tables in
+`output/analysis.py`, adapt queries from `sql/`, validate with `run_sql` before you finish.
 
-## Fietsers practice product (mandatory)
+## Workflow (every request)
 
-When `input/spec.json` has Q1–Q3 on Brusselsestraat and `telraam_uren` in the definitions:
+1. Read the relevant spec files and `input/spec.json`.
+2. Use **telraam_local_time** / **gewone_werkdag_sql** / **public_holidays_2025_sql** when building SQL.
+3. Prototype with **run_sql**, then copy working logic into **output/analysis.py**, run with **shell**.
+4. Write **output/answers.json** to match the issue Answers template.
+5. **check_answers()** — if OK, stop.
 
-1. Call **`run_fietsers_reference()`** — it writes `output/answers.json` and `output/analysis.py`.
-2. Call **`check_answers()`**. If OK, **stop** (no further tools). Do not “correct” the reference
-   with `Europe/Brussels` or new SQL; the benchmark grades against that script.
+## Fietsers (Telraam)
 
-## Parkeren practice product (mandatory)
+See `sql/fietsers.sql`. Brusselsestraat Q1/Q3: hours 7–18, 12 hours/day, uptime ≥ 0.5, gewone werkdag
+2025, join `weer` for Q3 dry/rain. Q2: bike share per straat for all 2025 hours with uptime filter.
 
-When `input/issue.md` is the Ladeuze / Saturday parking product (Q1–Q3 on occupancy and *vol*):
+## Parkeren
 
-1. Call **`run_parkeren_reference()`** — writes `output/answers.json` and `output/analysis.py`.
-2. Call **`check_answers()`**. If OK, **stop** (no further tools).
+See `sql/parkeren.sql`. Occupancy from vrije_plaatsen and capaciteit; **full** means ≥ 95%.
+Apply stale-feed rule (drop long unchanged vrije_plaatsen streaks).
 
-## Buurten practice product (mandatory)
+## Buurten
 
-When `input/issue.md` is the buurten product (Q1–Q4, bevolking + koten):
+See `sql/buurten.sql`. Add eligible koten to Statbel TOTAL per sector.
 
-1. Call **`run_buurten_reference()`**, then **`check_answers()`**. If OK, **stop**.
+## Meldingen
 
-## Meldingen practice product (mandatory)
-
-When the issue is meldingen + zwerfvuil + Q1–Q3:
-
-1. Call **`run_meldingen_reference()`**, then **`check_answers()`**. If OK, **stop**.
-
-## Meldingen line questions (single Q1)
-
-When the request is one resident meldingen question (zwerfvuil count or verlichting crew-days):
-
-1. Call **`run_meldingen_reference()`** — read `specs/citizen-reports.md` and `specs/calendars.md` first.
-2. Shape **`output/answers.json`** to match the issue template: scalar Q1 from `Q1.meldingen` (zwerfvuil)
-   or `Q3.dagen` (mean crew working days for verlichting). Q1 zwerfvuil is **not** deduplicated.
+See `sql/meldingen.sql` and **crew_working_day_hint()**. Exclude wijkploeg. Dedup rule applies to Q2
+verlichting only; Q1 zwerfvuil count is raw resident reports.
 
 Telraam **night** counts are separate from bikes/cars — do not treat an afternoon drop as fewer cyclists
 (specs/telraam.md). Never scale counts manually for uptime.

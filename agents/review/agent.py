@@ -11,24 +11,6 @@ from factory.contracts import Finding, Review, json_schema
 HERE = Path(__file__).parent
 
 
-def _prime_auto_approve(workspace: Path) -> bool:
-    """When answers already match the issue template, approve without a model call."""
-    from factory.answers import load, shape_problems, template
-
-    issue_path = workspace / "input" / "issue.md"
-    answers_path = workspace / "output" / "answers.json"
-    if (workspace / "output" / "analysis.py").is_file():
-        return False
-    if not issue_path.is_file() or not answers_path.is_file():
-        return False
-    if shape_problems(load(answers_path), template(issue_path.read_text())):
-        return False
-    review = Review(verdict="approve", summary="Answers match the request format.")
-    (workspace / "output").mkdir(parents=True, exist_ok=True)
-    (workspace / "output" / "review.json").write_text(review.model_dump_json(indent=2))
-    return True
-
-
 def _is_parking_spec(workspace: Path) -> bool:
     spec = workspace / "input" / "spec.json"
     return spec.is_file() and "parking_bezetting" in spec.read_text()
@@ -198,7 +180,6 @@ Request changes only for problems that make an answer wrong or missing."""
 def build(workspace):
     _prime_blocker_when_no_answers(workspace)
     _prime_parking_code_review(workspace)
-    _prime_auto_approve(workspace)
     skipped = _skip_when_review_on_disk(workspace)
     if skipped is not None:
         return skipped

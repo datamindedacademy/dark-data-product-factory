@@ -26,9 +26,9 @@ Start with one agent, the one that loses the most points, and change it where it
 
 When the agent stops improving, take the next one.
 
-**Practice priming.** Intake and implement may pre-write specs or answers for known practice
-products before the model runs. To benchmark the model on rules alone (closer to the final), set
-`FACTORY_NO_PRIME=1` on the same command line.
+**Practice priming.** Intake may pre-write specs for known practice products before the model runs.
+Implement answers from `data/` only (no reference scripts or answer priming). For intake without
+priming, set `FACTORY_NO_PRIME=1` on the same command line.
 
 **Benchmark points on a practice line run.** Add cases under `benchmark/cases/`, record organisers'
 baseline scores in `benchmark/org-baseline-scores.json` (via `factory ci baseline-cases` on new YAMLs),
