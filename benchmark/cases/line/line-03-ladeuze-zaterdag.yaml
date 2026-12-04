@@ -1,0 +1,8 @@
+id: line-03-ladeuze-zaterdag
+stage: line
+question: Hoe vol stond de Ladeuze gemiddeld op zaterdagnamiddag, tussen 13 en 17 uur, van 1 maart tot en met 30 november 2025? Geef het als aandeel tussen 0 en 1 (1 = elke plaats bezet).
+answer: "0.7106. Local time (the feed is UTC), the capacity of that day (500 places from 1 March to 1 July 2025, otherwise 800) and the stuck sensor of Saturday 22 November (every hour of that stretch dropped) all change the result. UTC instead of local time gives 0.629, a capacity of 800 gives 0.757, keeping the stuck hours gives 0.695."
+tags: [parking]
+grading:
+  type: number
+  value: 0.7106

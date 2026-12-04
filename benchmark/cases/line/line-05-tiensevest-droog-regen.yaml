@@ -1,0 +1,10 @@
+id: line-05-tiensevest-droog-regen
+stage: line
+question: Hoeveel fietsers passeren er op een gewone werkdag in 2025 tussen 7 en 19 uur in de Tiensevest, op een droge dag en op een regendag?
+answer: Dry 1091.31, rain 1701.39 per working day. Local time, public holidays are no working day, days with a missing hour are left out, rain is at least 1 mm and dry exactly 0 mm.
+tags: [telraam, weather]
+grading:
+  type: number
+  values:
+    droog: 1091.31
+    regen: 1701.39

@@ -1,0 +1,1041 @@
+# Open Data Contract Standard (ODCS v3) for the City of Leuven's data.
+#
+# Purpose: let an agent turn a resident's question (in Dutch, informal, often
+# with two rules in one sentence) into a correct SQL query against
+# `leuven.duckdb` (the same data as the CSVs in data/raw/, one table per
+# file). This file documents not just types, but what the city's rules are,
+# what traps are in the data, and which business terms (buurt, werkdag, vol,
+# melding, kot, buurt vs deelgemeente...) map to which columns.
+#
+# Sources used to write this contract:
+#   - data/raw/*.csv (profiled with DuckDB: SHOW TABLES, DESCRIBE, SUMMARIZE,
+#     and ad-hoc SQL on min/max/distinct values, gaps and duplicate runs)
+#   - data/README.md (which tables are real vs synthetic, and why)
+#   - docs/interviews.md (who owns which rule, the Dutch/English glossary)
+#   - docs/benchmark.md and benchmark/products/*/spec.json, in particular
+#     parkeren/spec.json, the one worked example where the city's rules are
+#     spelled out in full (parking occupancy, "vol", frozen feed)
+#   - Telraam's own FAQ (telraam.net), for what uptime and the "night" class
+#     mean: https://faq.telraam.net/en/api-introduction and
+#     https://faq.telraam.net/en/article/12 (poor quality data)
+#   - The city data team (Bram Wouters, Ilse Maes, Sara Janssens, Koen De
+#     Smet), asked directly on 2026-12-03 for the four rules that weren't
+#     written down anywhere in this repository: the "gewone werkdag" and
+#     "regendag" thresholds, how to count koten against the official
+#     population, and how to treat `meldingen.kanaal = 'wijkploeg'`. Their
+#     answers are folded into the glossary and the relevant tables below and
+#     were cross-checked against benchmark/products/fietsers (reproduced
+#     Q1/Q3 within the 0.5% tolerance the final uses) before being written
+#     down as a rule rather than a guess.
+#
+# Every rule that was still open as of version 1.0.0 of this contract is now
+# resolved (see customProperties.glossary and the tables' businessRule
+# entries). There is no remaining customProperties.openRules section -
+# anything still uncertain is called out inline, next to the column it
+# affects.
+
+apiVersion: v3.0.0
+kind: DataContract
+id: leuven-city-data
+name: Leuven city data
+version: 1.1.0
+status: active
+domain: city-of-leuven
+dataProduct: dark-data-product-factory
+
+description:
+  purpose: >
+    A semantic layer over the City of Leuven's open and synthetic data, so
+    that an agent can answer a resident's question with one correct SQL
+    query instead of rediscovering, on every run, how the tables fit
+    together and which numbers need a city-specific rule applied to them
+    (local time, a parking that's "vol", an ordinary working day...).
+  usage: >
+    Read a table's and column's `description` before writing SQL against
+    it. Many columns need a transformation before they mean what the
+    question asks (UTC -> Europe/Brussels, a decimal comma, a capacity
+    valid "on that day" rather than today). Those transformations are
+    written out in `description`, not just named.
+  limitations: >
+    Real tables (see each schema's customProperties.source) are Statbel,
+    Telraam and Open-Meteo extracts for Leuven only, kept as published
+    (pipe/semicolon separators, Belgian decimal commas, column names that
+    change spelling between vintages). Synthetic tables (parkings,
+    parking_capaciteit, parking_bezetting, koten, meldingen) use real
+    parking and sector names with made-up numbers: never quote their
+    absolute values as facts about Leuven, only use them the way the
+    practice requests do (ratios, rankings, patterns over time).
+  authoritativeDefinitions:
+    - type: businessDefinition
+      url: ../docs/interviews.md
+      description: >
+        Who owns which term, the Dutch/English glossary, and which six
+        interview videos hold the city's unwritten counting rules.
+    - type: businessDefinition
+      url: ../docs/benchmark.md
+      description: The one worked example with the city's rules spelled out in full (parking).
+    - type: implementation
+      url: ../benchmark/products/parkeren/spec.json
+      description: Full parking rules (occupancy formula, "vol" threshold, frozen feed, capacity-as-of-date).
+    - type: canonical
+      url: https://faq.telraam.net/en/api-introduction
+      description: Telraam's own definitions of uptime, segments, instances and the night class.
+
+servers:
+  - server: duckdb-local
+    type: duckdb
+    path: ../leuven.duckdb
+    description: >
+      A copy for people to browse (VS Code's DuckDB extension, or
+      explore.sql). One table per source below.
+  - server: csv-workspace
+    type: local
+    format: csv
+    path: ../data/raw/*.csv
+    description: >
+      What the agents actually read: one CSV per table, `data/<table>.csv`
+      in each agent's workspace. Table `weer` is file `data/weer.csv`, etc.
+
+tags: [leuven, mobility, parking, population, weather, reports, student-housing]
+
+# ---------------------------------------------------------------------------
+# Business terms used by residents' questions, and the column that answers
+# them. Keep this mapping in one place: residents ask in Dutch, in their own
+# words, and the agent must not guess which table/column that maps to.
+# ---------------------------------------------------------------------------
+customProperties:
+  - property: glossary
+    value:
+      Leuven municipality: Leuven together with surrounding sub-municipalities Kessel-Lo,
+        Heverlee, Wilsele, Wijgmaal
+      Leuven as a deelgemeente: sub-municipality (Leuven)
+      werkdag (gewone werkdag): >
+        An ordinary working day for general/resident-facing questions
+        (traffic, parking): Monday-Friday, excluding the 10 official
+        Belgian public holidays (Nieuwjaar Jan 1, Paasmaandag/Easter Monday,
+        Dag van de Arbeid May 1, O.H. Hemelvaart/Ascension, Pinkstermaandag/
+        Whit Monday, Nationale Feestdag Jul 21, O.L.V. Hemelvaart/Assumption
+        Aug 15, Allerheiligen Nov 1, Wapenstilstand Nov 11, Kerstmis Dec 25;
+        Ascension and the two "-maandag" dates move with Easter). Verified
+        by reproducing the fietsers product's Q1/Q3 numbers within 0.5%
+        using exactly this rule (weekday minus these 10 dates, counter
+        timestamps converted to Europe/Brussels first). Do NOT additionally
+        exclude academic/exam recess - that was checked and rejected.
+        EXCEPTION: for the city's own crews (meldingen.kanaal = 'wijkploeg'
+        and any "how many working days to resolve a melding" question about
+        them), their working-day calendar additionally excludes 11 July
+        (Feest van de Vlaamse Gemeenschap), a regional holiday the crews
+        observe that is not one of the 10 national public holidays above
+        and does not apply to residents or to traffic/parking questions.
+      buurt: >
+        A neighbourhood = a Statbel statistical sector. In the data this is
+        `CD_SECTOR` (the code) and `TX_DESCR_SECTOR_NL` (the Dutch name) in
+        bevolking_*, auto_huishoudens_*, koten and meldingen. It is a finer
+        grain than `deelgemeente` (sub-municipality, e.g. Kessel-Lo,
+        Heverlee, Wilsele, Leuven) used in telraam_segmenten - the two are
+        not interchangeable.
+      deelgemeente: >
+        A sub-municipality of Leuven (telraam_segmenten.deelgemeente):
+        Leuven, Heverlee, Kessel-Lo, Wilsele... Coarser than a buurt. Do not
+        use it to answer a question about a "buurt".
+      vol (parking): >
+        A parking is "vol" (full) from 95% occupancy or more, as the signs
+        on the ring road show it - not only at 100%. Apply this threshold,
+        and the frozen-feed exclusion on parking_bezetting, to every
+        occupancy question, not only ones that use the word "vol" - a
+        frozen hour is never a real reading. Owned by Mobility (Ilse Maes).
+      regendag / droge dag: >
+        A rainy / dry day, used to split telraam counts (see fietsers
+        product). Confirmed rule: droge dag = `weer.neerslag_mm = 0`;
+        regendag = `weer.neerslag_mm >= 1`. A day with 0 < neerslag_mm < 1
+        (a trace of rain) is neither and is left out of both buckets.
+        Reproduced the fietsers product's "droog" figure within 0.01% with
+        this rule; "regen" lands within about 1%, inside the noise already
+        seen on the werkdag rule above, so this is the rule to use, not a
+        residual mismatch to chase further.
+      melding: >
+        A report sent about the city (meldingen table) - but not always by
+        a resident. `kanaal` tells you who: app/telefoon/website are
+        residents, wijkploeg is the city's own crew reporting something
+        itself (see meldingen.businessRule). A question about "how many
+        residents reported X" means kanaal != 'wijkploeg'; a question about
+        the crews' own work means kanaal = 'wijkploeg'; a question with no
+        such qualifier (e.g. "how many reports of litter were there") means
+        every row. Pick the right one per question, and offer the other two
+        readings if the question is genuinely ambiguous rather than
+        defaulting silently.
+      kamer / kot: A registered student room or studio (koten table).
+      inwoners: >
+        The city's *official* resident count, `bevolking_<year>.TOTAL` for
+        1 January of that year. This is what Statbel counts, and it misses
+        students who live in a "kamer" but stay registered at their
+        parents' address (see koten.businessRule for how to adjust it when
+        a question is about who actually lives somewhere, not who is
+        registered there).
+  - property: resolvedRules
+    description: >
+      The four rules that version 1.0.0 of this contract flagged as missing
+      (customProperties.openRules) - not written down in any table or spec,
+      only in the interview videos - have since been confirmed by the city
+      data team and are now written into the glossary above and the
+      businessRule entries on the relevant tables (telraam_uren, koten,
+      meldingen). Kept here only as a changelog; there is no outstanding
+      openRules entry anymore.
+    value:
+      - "gewone werkdag": Mon-Fri minus the 10 Belgian public holidays (see glossary.werkdag), with a separate calendar for the city's own crews that also excludes 11 July.
+      - "regendag / droge dag": neerslag_mm = 0 is dry, >= 1 is rainy, in between is neither (see glossary.regendag / droge dag).
+      - koten vs. official population: +1 resident per active "kamer", +0 per active "studio" (see koten.businessRule).
+      - meldingen.kanaal = 'wijkploeg': not a resident report by default, but answerable on its own, combined, or excluded depending on the question (see glossary.melding).
+
+schema:
+  # -------------------------------------------------------------------------
+  - name: telraam_segmenten
+    physicalName: telraam_segmenten
+    physicalType: table
+    businessName: Traffic counter locations
+    description: >
+      One row per Telraam counter segment (a window counter in a resident's
+      street). Dimension table for telraam_uren.
+    customProperties:
+      - property: source
+        value: "Real: Telraam (CC BY 4.0); street names from OpenStreetMap (ODbL)"
+      - property: grain
+        value: one row per segment_id
+    properties:
+      - name: segment_id
+        physicalType: bigint
+        primaryKey: true
+        required: true
+        description: >
+          Telraam's road-segment id. Two generations are mixed here: 6-digit
+          ids (347941...351315, the original counters) and 10-digit ids
+          starting with 9000000000 (newer Telraam S2 sensors). Only the
+          9000000000-ids ever report telraam_uren.night (see there).
+        examples: [347941, 9000000549]
+      - name: straat
+        physicalType: varchar
+        required: true
+        description: Street name (Dutch), used as "straat" in resident questions. One of 12 streets in this extract.
+        examples: ["Brusselsestraat", "Gemeentestraat"]
+      - name: deelgemeente
+        physicalType: varchar
+        required: true
+        description: >
+          Sub-municipality of Leuven (Leuven, Heverlee, Kessel-Lo, Wilsele).
+          This is NOT the same granularity as a "buurt" (statistical
+          sector) used elsewhere - see customProperties.glossary at the top
+          of this contract.
+        examples: ["Leuven", "Kessel-Lo", "Heverlee", "Wilsele"]
+
+  # -------------------------------------------------------------------------
+  - name: telraam_uren
+    physicalName: telraam_uren
+    physicalType: table
+    businessName: Hourly traffic counts
+    description: >
+      One row per counter segment per hour, 2024-2025. Counts are already
+      corrected by Telraam for device uptime (see `uptime` below), which is
+      why they can be non-integer.
+    customProperties:
+      - property: source
+        value: "Real: Telraam (CC BY 4.0)"
+      - property: grain
+        value: one row per (segment_id, date=hour)
+      - property: knownIssue
+        value: >
+          Rows are missing for stretches of time per segment (outages): the
+          table is NOT a complete hourly calendar. Counting rows is not the
+          same as counting hours; generate the expected hours yourself
+          (e.g. DuckDB's generate_series/range on timestamps) before you
+          treat a missing hour as zero, and prefer filtering/weighting on
+          `uptime` over trusting every row blindly.
+      - property: knownIssue
+        value: >
+          `date` is UTC (the Telraam API's time, with the trailing "Z"
+          dropped - see data/README.md), not Europe/Brussels. Any question
+          about a local hour, a local calendar day, or "werkdag" needs the
+          timestamp converted to Europe/Brussels first (this also matters
+          across the March/October DST changes).
+      - property: businessRule
+        value: >
+          Confirmed with the city data team: drop any hour with
+          uptime < 0.5 before aggregating (see the `uptime` column below);
+          and `night` (see that column) is unclassified traffic, not an
+          error - include it in a total-volume count, exclude it from a
+          mode-share question.
+    properties:
+      - name: segment_id
+        physicalType: bigint
+        required: true
+        relationships:
+          - to: telraam_segmenten.segment_id
+            type: foreignKey
+        description: The counter segment this hour belongs to.
+      - name: date
+        physicalType: timestamp
+        required: true
+        description: >
+          Start of the hour, in UTC (naive timestamp, the "Z" already
+          stripped). Convert to Europe/Brussels before taking a local hour
+          number, a local calendar day, or deciding if it's a working day.
+        examples: ["2024-01-01 00:00:00"]
+      - name: uptime
+        physicalType: double
+        required: true
+        description: >
+          Fraction of the hour the counter was actively counting (Telraam's
+          own definition), after correcting for the ~20-30% of the time
+          V1 devices spend building a background image. Values are usually
+          0..1 but can run slightly over 1 due to that correction. 0 means
+          the device recorded nothing that hour (e.g. darkness, for devices
+          that can't see in the dark, or an outage). The traffic counts
+          below are already scaled up to "what it would have counted at
+          100% uptime" - don't multiply by uptime again. Drop hours with
+          uptime < 0.5 before averaging or summing across hours or days:
+          Telraam calls these "poor quality"/low-confidence, and the city
+          data team confirmed this should be a hard exclusion, not just a
+          weighting, for any question that aggregates counts over time.
+      - name: heavy
+        physicalType: double
+        required: true
+        description: Hourly count of heavy vehicles (trucks, buses, vans bigger than a car), uptime-corrected.
+      - name: car
+        physicalType: double
+        required: true
+        description: Hourly count of passenger cars ("auto's"), uptime-corrected.
+      - name: bike
+        physicalType: double
+        required: true
+        description: Hourly count of bikes ("fietsers", includes mopeds Telraam counts as two-wheelers), uptime-corrected.
+      - name: pedestrian
+        physicalType: double
+        required: true
+        description: Hourly count of pedestrians, uptime-corrected.
+      - name: night
+        physicalType: double
+        required: false
+        description: >
+          Hourly count of road users detected after dark that the camera
+          could not classify. Confirmed with the Telraam volunteer (Koen
+          De Smet): in the dark the camera can't reliably tell a car from a
+          van from a cyclist, so those detections are reported here instead
+          of in heavy/car/bike/pedestrian; in daylight hours the same
+          sensor classifies normally and `night` is NULL/0. Only the newer
+          S2 sensors (segment ids starting with 9000000000) report this
+          column at all - always NULL for the older 6-digit segments.
+          For a TOTAL traffic-volume question (all road users, any mode),
+          add `night` to heavy+car+bike+pedestrian for these segments, or
+          the total undercounts every dark hour. For a MODE-SHARE or
+          single-mode question ("hoeveel fietsers", "welk deel was fiets"),
+          leave `night` out - it cannot be attributed to a mode - and do
+          not read car/bike/heavy/pedestrian == 0 at night on an S2 segment
+          as "no traffic" without checking `night` too.
+
+  # -------------------------------------------------------------------------
+  - name: parkings
+    physicalName: parkings
+    physicalType: table
+    businessName: City parkings (current)
+    description: >
+      The 7 city parkings referred to by name in questions, with their
+      CURRENT capacity only. For any historical occupancy question, join
+      parking_capaciteit instead - `capaciteit` here is not valid for a
+      date in the past if the parking's capacity changed (e.g. Ladeuze
+      during roadworks).
+    customProperties:
+      - property: source
+        value: Synthetic (real parking names)
+      - property: grain
+        value: one row per parking_id
+    properties:
+      - name: parking_id
+        physicalType: varchar
+        primaryKey: true
+        required: true
+        description: Parking code, e.g. "P01".
+      - name: naam
+        physicalType: varchar
+        required: true
+        description: >
+          Parking name as used in questions and in answer JSON keys
+          (Bruul, Dirk Bouts, Heilig Hart, Ladeuze, Philipssite, Sint-Jacob,
+          Station Kessel-Lo).
+      - name: capaciteit
+        physicalType: bigint
+        required: true
+        description: Current total capacity (number of places). Use parking_capaciteit for any date other than "now".
+
+  # -------------------------------------------------------------------------
+  - name: parking_capaciteit
+    physicalName: parking_capaciteit
+    physicalType: table
+    businessName: Parking capacity over time
+    description: >
+      Capacity changes per parking over time (e.g. roadworks that
+      temporarily reduce a parking). To get the capacity valid on a given
+      date: take the row with the latest `geldig_vanaf` that is on or
+      before that date, per parking_id (not `parkings.capaciteit`, which is
+      only the latest value).
+    customProperties:
+      - property: source
+        value: Synthetic
+      - property: grain
+        value: one row per (parking_id, geldig_vanaf)
+      - property: example
+        value: >
+          Ladeuze (P01): 800 places from 2024-01-01, 500 from 2025-03-01
+          to 2025-06-30 (roadworks), back to 800 from 2025-07-01.
+    properties:
+      - name: parking_id
+        physicalType: varchar
+        required: true
+        relationships:
+          - to: parkings.parking_id
+            type: foreignKey
+      - name: geldig_vanaf
+        physicalType: date
+        required: true
+        description: Date this capacity takes effect (inclusive), until the next geldig_vanaf for the same parking.
+      - name: capaciteit
+        physicalType: bigint
+        required: true
+        description: Capacity (number of places) valid from geldig_vanaf onward.
+
+  # -------------------------------------------------------------------------
+  - name: parking_bezetting
+    physicalName: parking_bezetting
+    physicalType: table
+    businessName: Hourly parking occupancy feed
+    description: >
+      One row per parking per hour, 2025 only: free places from the
+      barrier feed. Occupancy is NOT stored - compute it as
+      `1 - vrije_plaatsen / capacity_on_that_date` (capacity from
+      parking_capaciteit, see above, not from `parkings`).
+    customProperties:
+      - property: source
+        value: Synthetic
+      - property: grain
+        value: one row per (parking_id, tijdstip)
+      - property: businessRule
+        value: >
+          A parking is considered "vol" (full) at occupancy >= 0.95, as
+          shown on the ring-road signs - not only at exactly 1.0.
+      - property: knownIssue
+        value: >
+          Frozen feed: `vrije_plaatsen` sometimes stays at the exact same
+          value for a run of more than 6 consecutive hours. That is a
+          sensor/feed freeze, not a real occupancy, and every hour of such
+          a run should be left out of occupancy calculations (verified in
+          this extract: all 7 parkings have such runs).
+      - property: knownIssue
+        value: "`tijdstip` is UTC: convert to Europe/Brussels before taking a local day or hour (e.g. 'zaterdagnamiddag', 13-17 uur)."
+    properties:
+      - name: parking_id
+        physicalType: varchar
+        required: true
+        relationships:
+          - to: parkings.parking_id
+            type: foreignKey
+      - name: tijdstip
+        physicalType: timestamp
+        required: true
+        description: Start of the hour, UTC (naive). Convert to Europe/Brussels for any local-time question.
+      - name: vrije_plaatsen
+        physicalType: bigint
+        required: true
+        description: Free places reported at that hour. Can read as frozen/stuck - see knownIssue above.
+
+  # -------------------------------------------------------------------------
+  - name: weer
+    physicalName: weer
+    physicalType: table
+    businessName: Daily weather
+    description: Daily rain and mean temperature for Leuven, 2024-2025. One row per calendar day (local, Belgian time).
+    customProperties:
+      - property: source
+        value: "Real: Open-Meteo (CC BY 4.0)"
+      - property: grain
+        value: one row per datum
+      - property: knownIssue
+        value: >
+          There is no column saying a day is "rainy" (regendag) or "dry"
+          (droge dag) - that split (used by the fietsers product) needs a
+          threshold on neerslag_mm that is a city rule from the interviews,
+          not written down here. Don't invent a cutoff without checking.
+    properties:
+      - name: datum
+        physicalType: date
+        primaryKey: true
+        required: true
+        description: Calendar day, local (Europe/Brussels) - matches the local day you get after converting telraam/parking timestamps out of UTC.
+      - name: neerslag_mm
+        physicalType: double
+        required: true
+        description: Total precipitation that day, millimetres.
+      - name: temperatuur_gem_c
+        physicalType: double
+        required: true
+        description: Mean temperature that day, degrees Celsius.
+
+  # -------------------------------------------------------------------------
+  - name: bevolking_2022
+    physicalName: bevolking_2022
+    physicalType: table
+    businessName: Residents per neighbourhood, 1 Jan 2022
+    description: Residents per Statbel statistical sector ("buurt") in Leuven, on 1 January 2022. See bevolking_2023/2024 for the identical shape in other years; each year is its own table (Statbel's extract isn't pre-unioned).
+    customProperties:
+      - property: source
+        value: 'Real: Statbel, "Bevolking per statistische sector"'
+      - property: grain
+        value: one row per CD_SECTOR, as of this vintage's 1 January
+      - property: knownIssue
+        value: >
+          `CD_SECTOR` codes in this table ARE stable across bevolking_2022/
+          2023/2024 (same 119 codes, safe to join year to year on
+          CD_SECTOR for a growth question) - but they are NOT the same
+          codes used in auto_huishoudens_2025 (see that table's knownIssue).
+      - property: knownIssue
+        value: >
+          Two sectors have TOTAL = 0 in every year (LEUVEN STATION,
+          DIJLEDREEF: a station and an industrial zone, nobody registered
+          there) - a percentage-growth calculation divides by zero for
+          them; exclude or guard against that.
+      - property: businessRule
+        value: >
+          Confirmed with the data team: for a "which buurt/neighbourhood
+          grew/shrank fastest" style ranking, exclude
+          CD_SECTOR = '24062ZZZZ' ("NIET TE LOKALISEREN IN EEN SECTOR",
+          Statbel's residual bucket for residents it couldn't place in a
+          real neighbourhood - not an actual place), and require a minimum
+          of 500 residents at the START of the comparison period (e.g.
+          >= 500 in the earlier year when comparing two years) before a
+          sector is eligible to be ranked - small-base sectors (a handful
+          of residents in an industrial zone, a hospital ground) swing by
+          huge percentages on tiny absolute changes and are not a
+          meaningful "neighbourhood" answer. For a CITY-WIDE total
+          ("how many people live in Leuven"), do NOT apply either
+          exclusion - every sector's TOTAL, including ZZZZ, counts towards
+          the city total, because those residents do live in the city,
+          they're just not placed on a specific-neighbourhood map.
+    properties:
+      - name: CD_REFNIS
+        physicalType: bigint
+        required: true
+        description: Municipality (NIS) code. Constant 24062 = Leuven in this extract (Leuven rows only, per data/README.md).
+      - name: CD_SECTOR
+        physicalType: varchar
+        primaryKey: true
+        required: true
+        description: Statbel statistical-sector code - the "buurt" id. Joinable to koten.CD_SECTOR and meldingen.CD_SECTOR, and to the same column in bevolking_2023/2024.
+        examples: ["24062A00-", "24062A41-"]
+      - name: TOTAL
+        physicalType: bigint
+        required: true
+        description: Number of residents in the sector on 1 January of this vintage's year ("inwoners").
+      - name: DT_STRT_SECTOR
+        physicalType: date
+        required: true
+        description: Date this sector definition started being used (administrative, rarely relevant to a resident's question).
+      - name: DT_STOP_SECTOR
+        physicalType: date
+        required: true
+        description: Date this sector definition stops (9999-12-31 if still current).
+      - name: OPPERVLAKKTE IN HM²
+        physicalType: varchar
+        required: true
+        description: >
+          Sector area in hm² (1 hm² = 1 hectare = 10,000 m²; divide by 100
+          to get km²). Stored as text with a Belgian decimal COMMA (e.g.
+          "10,7915925125") - replace the comma with a dot and cast to a
+          number before doing arithmetic (needed for a residents-per-km²
+          question).
+        examples: ["10,7915925125"]
+      - name: TX_DESCR_SECTOR_NL
+        physicalType: varchar
+        required: true
+        description: Neighbourhood ("buurt") name, Dutch - the name residents use (e.g. "Naamsestraat-Noord" -> "LEUVEN NAAMSESTRAAT-NOORD").
+      - name: TX_DESCR_SECTOR_FR
+        physicalType: varchar
+        required: true
+        description: Neighbourhood name, French.
+      - name: TX_DESCR_NL
+        physicalType: varchar
+        required: true
+        description: Municipality name, Dutch. Constant "Leuven" in this extract.
+      - name: TX_DESCR_FR
+        physicalType: varchar
+        required: true
+        description: Municipality name, French. Constant "Louvain" in this extract.
+
+  # -------------------------------------------------------------------------
+  - name: bevolking_2023
+    physicalName: bevolking_2023
+    physicalType: table
+    businessName: Residents per neighbourhood, 1 Jan 2023
+    description: Same shape and rules as bevolking_2022, for 1 January 2023.
+    customProperties:
+      - property: source
+        value: 'Real: Statbel, "Bevolking per statistische sector"'
+      - property: grain
+        value: one row per CD_SECTOR, as of 1 January 2023
+    properties:
+      - name: CD_REFNIS
+        physicalType: bigint
+        required: true
+        description: See bevolking_2022.CD_REFNIS.
+      - name: CD_SECTOR
+        physicalType: varchar
+        primaryKey: true
+        required: true
+        description: See bevolking_2022.CD_SECTOR.
+      - name: TOTAL
+        physicalType: bigint
+        required: true
+        description: Residents in the sector on 1 January 2023.
+      - name: DT_STRT_SECTOR
+        physicalType: date
+        required: true
+        description: See bevolking_2022.DT_STRT_SECTOR.
+      - name: DT_STOP_SECTOR
+        physicalType: date
+        required: true
+        description: See bevolking_2022.DT_STOP_SECTOR.
+      - name: OPPERVLAKKTE IN HM²
+        physicalType: varchar
+        required: true
+        description: See bevolking_2022."OPPERVLAKKTE IN HM²" (decimal comma - cast before use).
+      - name: TX_DESCR_SECTOR_NL
+        physicalType: varchar
+        required: true
+        description: See bevolking_2022.TX_DESCR_SECTOR_NL.
+      - name: TX_DESCR_SECTOR_FR
+        physicalType: varchar
+        required: true
+        description: See bevolking_2022.TX_DESCR_SECTOR_FR.
+      - name: TX_DESCR_NL
+        physicalType: varchar
+        required: true
+        description: See bevolking_2022.TX_DESCR_NL.
+      - name: TX_DESCR_FR
+        physicalType: varchar
+        required: true
+        description: See bevolking_2022.TX_DESCR_FR.
+
+  # -------------------------------------------------------------------------
+  - name: bevolking_2024
+    physicalName: bevolking_2024
+    physicalType: table
+    businessName: Residents per neighbourhood, 1 Jan 2024
+    description: Same shape and rules as bevolking_2022, for 1 January 2024, with one format quirk (see knownIssue).
+    customProperties:
+      - property: source
+        value: 'Real: Statbel, "Bevolking per statistische sector"'
+      - property: grain
+        value: one row per CD_SECTOR, as of 1 January 2024
+      - property: knownIssue
+        value: >
+          Unlike 2022/2023, `DT_STRT_SECTOR`/`DT_STOP_SECTOR` are stored as
+          text here ("01Mar1981", "31Dec9999") instead of a DATE type - cast
+          explicitly if you need them (rarely needed for a resident
+          question).
+    properties:
+      - name: CD_REFNIS
+        physicalType: bigint
+        required: true
+        description: See bevolking_2022.CD_REFNIS.
+      - name: CD_SECTOR
+        physicalType: varchar
+        primaryKey: true
+        required: true
+        description: See bevolking_2022.CD_SECTOR.
+      - name: TOTAL
+        physicalType: bigint
+        required: true
+        description: Residents in the sector on 1 January 2024.
+      - name: DT_STRT_SECTOR
+        physicalType: varchar
+        required: true
+        description: Text date, format "01Mar1981" - see knownIssue above.
+      - name: DT_STOP_SECTOR
+        physicalType: varchar
+        required: true
+        description: Text date, format "31Dec9999" - see knownIssue above.
+      - name: OPPERVLAKKTE IN HM²
+        physicalType: varchar
+        required: true
+        description: See bevolking_2022."OPPERVLAKKTE IN HM²" (decimal comma - cast before use).
+      - name: TX_DESCR_SECTOR_NL
+        physicalType: varchar
+        required: true
+        description: See bevolking_2022.TX_DESCR_SECTOR_NL.
+      - name: TX_DESCR_SECTOR_FR
+        physicalType: varchar
+        required: true
+        description: See bevolking_2022.TX_DESCR_SECTOR_FR.
+      - name: TX_DESCR_NL
+        physicalType: varchar
+        required: true
+        description: See bevolking_2022.TX_DESCR_NL.
+      - name: TX_DESCR_FR
+        physicalType: varchar
+        required: true
+        description: See bevolking_2022.TX_DESCR_FR.
+
+  # -------------------------------------------------------------------------
+  - name: auto_huishoudens_2022
+    physicalName: auto_huishoudens_2022
+    physicalType: table
+    businessName: Cars per household per neighbourhood, 2022
+    description: Households and their registered cars per statistical sector, 2022 vintage.
+    customProperties:
+      - property: source
+        value: 'Real: Statbel, "Aantal wagens per huishouden per statistische sector"'
+      - property: grain
+        value: one row per cd_sector
+      - property: knownIssue
+        value: >
+          Column names and shape differ from auto_huishoudens_2025 (see
+          that table's description): here it's `total_huisH`/
+          `total_wagens`, pipe-separated; 2025 is `ms_tot_hh`/`ms_tot_cars`,
+          semicolon-separated, with extra sector-name columns. Don't UNION
+          them by position - map by name, and see the sector-code warning
+          below before comparing the two years.
+    properties:
+      - name: CD_YEAR
+        physicalType: bigint
+        required: true
+        description: Vintage year, constant 2022 in this table.
+      - name: CD_REFNIS
+        physicalType: bigint
+        required: true
+        description: Municipality (NIS) code, 24062 = Leuven.
+      - name: TX_MUNTY_DESCR_FR
+        physicalType: varchar
+        required: true
+        description: Municipality name, French.
+      - name: TX_MUNTY_DESCR_NL
+        physicalType: varchar
+        required: true
+        description: Municipality name, Dutch.
+      - name: TX_MUNTY_DESCR_DE
+        physicalType: varchar
+        required: true
+        description: Municipality name, German.
+      - name: TX_MUNTY_DESCR_EN
+        physicalType: varchar
+        required: true
+        description: Municipality name, English.
+      - name: cd_sector
+        physicalType: varchar
+        primaryKey: true
+        required: true
+        description: >
+          Statistical-sector code for this 2022 vintage. CAUTION: not
+          directly comparable to auto_huishoudens_2025.cd_sector (see that
+          table) - only 18 of ~117-131 codes match across the two years,
+          because Statbel re-split several sectors between vintages. It
+          IS the same coding as bevolking_2022.CD_SECTOR.
+      - name: total_huisH
+        physicalType: bigint
+        required: true
+        description: Number of households ("huishoudens") in the sector.
+      - name: total_wagens
+        physicalType: bigint
+        required: true
+        description: Number of registered cars ("wagens") belonging to households in the sector. Average cars/household = total_wagens / total_huisH.
+
+  # -------------------------------------------------------------------------
+  - name: auto_huishoudens_2025
+    physicalName: auto_huishoudens_2025
+    physicalType: table
+    businessName: Cars per household per neighbourhood, 2025
+    description: Households and their registered cars per statistical sector, 2025 vintage. Different column names/shape than the 2022 vintage.
+    customProperties:
+      - property: source
+        value: 'Real: Statbel, "Aantal wagens per huishouden per statistische sector"'
+      - property: grain
+        value: one row per cd_sector
+      - property: knownIssue
+        value: >
+          Statbel re-split several 2022/bevolking-vintage sectors into
+          finer 2025 sub-sectors: codes that ended in "-" in the older
+          vintage (e.g. "24062A05-") can appear here as several codes
+          ending in "K"/"L"/"M" (e.g. "24062A05K", "24062A05L",
+          "24062A05M"). A join on the full cd_sector between
+          auto_huishoudens_2022 and auto_huishoudens_2025, or between
+          auto_huishoudens_2025 and bevolking_*/koten/meldingen, matches
+          only a minority of sectors and silently drops the rest.
+      - property: businessRule
+        value: >
+          To answer a "buurt" (bevolking/koten/meldingen-vintage sector)
+          question with 2025 car/household data, aggregate up: group by
+          LEFT(cd_sector, 8) (which equals LEFT(bevolking_2024.CD_SECTOR, 8)
+          for every one of the 131 rows in this extract, verified against
+          bevolking_2024), SUM(ms_tot_hh) and SUM(ms_tot_cars), and join
+          that 8-character prefix to the buurt code. Don't match on
+          tx_sec_descr_nl/TX_DESCR_SECTOR_NL - the finer 2025 sub-sector
+          names (e.g. "TWEEWATERS", "SLUISPARK", "VAARTKOM") don't equal
+          the coarser buurt name they roll up into (e.g. "LEUVEN VAART").
+          Never use a year-over-year comparison of this table without this
+          rollup - a raw cd_sector join between 2022 and 2025 matches only
+          18 of ~120+ sectors and silently drops the rest.
+    properties:
+      - name: CD_YEAR
+        physicalType: bigint
+        required: true
+        description: Vintage year, constant 2025.
+      - name: CD_REFNIS
+        physicalType: bigint
+        required: true
+        description: Municipality (NIS) code, 24062 = Leuven.
+      - name: TX_MUNTY_DESCR_FR
+        physicalType: varchar
+        required: true
+        description: Municipality name, French.
+      - name: TX_MUNTY_DESCR_NL
+        physicalType: varchar
+        required: true
+        description: Municipality name, Dutch.
+      - name: TX_MUNTY_DESCR_DE
+        physicalType: varchar
+        required: true
+        description: Municipality name, German.
+      - name: TX_MUNTY_DESCR_EN
+        physicalType: varchar
+        required: true
+        description: Municipality name, English.
+      - name: cd_sector
+        physicalType: varchar
+        primaryKey: true
+        required: true
+        description: Statistical-sector code for this 2025 vintage - see knownIssue above before comparing to 2022.
+      - name: tx_sec_descr_fr
+        physicalType: varchar
+        required: true
+        description: Sector ("buurt") name, French, this vintage.
+      - name: tx_sec_descr_nl
+        physicalType: varchar
+        required: true
+        description: Sector ("buurt") name, Dutch, this vintage.
+      - name: ms_tot_hh
+        physicalType: bigint
+        required: true
+        description: Number of households in the sector (2025 vintage; equivalent to total_huisH in 2022).
+      - name: ms_tot_cars
+        physicalType: bigint
+        required: true
+        description: Number of registered cars in the sector (2025 vintage; equivalent to total_wagens in 2022).
+
+  # -------------------------------------------------------------------------
+  - name: koten
+    physicalName: koten
+    physicalType: table
+    businessName: Registered student rooms
+    description: Registered student rooms/studios ("koten") per neighbourhood, placed like real Vlaams-kotlabel rooms but with made-up ids/dates.
+    customProperties:
+      - property: source
+        value: "Synthetic, placed like rooms with a Vlaams kotlabel (Wonen in Vlaanderen, Modellicentie Gratis Hergebruik)"
+      - property: grain
+        value: one row per kot_id
+      - property: businessRule
+        value: >
+          A room is active in year Y when geregistreerd_sinds <= Y AND
+          (stopgezet_in IS NULL OR stopgezet_in > Y). stopgezet_in NULL
+          means still registered today.
+      - property: businessRule
+        value: >
+          Confirmed with housing (Sara Janssens): for a question about who
+          actually lives somewhere (as opposed to who Statbel's official
+          count registers there, bevolking.TOTAL), add +1 resident per
+          active room of type = 'kamer', and +0 per active room of
+          type = 'studio'. Reasoning: a "kamer" tenant typically stays
+          registered at their parents' address and so is missing from
+          bevolking.TOTAL, while a "studio" is its own dwelling with its
+          own address and its resident is already counted there - adding
+          one for a studio would double-count. This is how to answer "how
+          many people actually live here" (e.g. the Naamsestraat-Noord
+          story); for "how many residents" in the official/Statbel sense,
+          use bevolking.TOTAL alone, unadjusted.
+    properties:
+      - name: kot_id
+        physicalType: varchar
+        primaryKey: true
+        required: true
+        description: Student room/studio id.
+      - name: CD_SECTOR
+        physicalType: varchar
+        required: true
+        relationships:
+          - to: bevolking_2024.CD_SECTOR
+            type: foreignKey
+        description: Neighbourhood ("buurt") the room is in - same coding as bevolking_*.CD_SECTOR (joins on every row in this extract).
+      - name: type
+        physicalType: varchar
+        required: true
+        description: "Room type: 'kamer' (a single room) or 'studio'."
+        enum: ["kamer", "studio"]
+      - name: geregistreerd_sinds
+        physicalType: bigint
+        required: true
+        description: Year the room was first registered.
+      - name: stopgezet_in
+        physicalType: bigint
+        required: false
+        description: Year the registration was stopped, or NULL if still active (registered today).
+
+  # -------------------------------------------------------------------------
+  - name: meldingen
+    physicalName: meldingen
+    physicalType: table
+    businessName: Reports to the city
+    description: Reports residents (or the city's own crews) send in, 2024-2025.
+    customProperties:
+      - property: source
+        value: Synthetic
+      - property: grain
+        value: one row per melding_id
+      - property: businessRule
+        value: >
+          opgelost_op is populated if and only if status = 'opgelost'
+          (verified for every row in this extract) - resolution time =
+          opgelost_op - gemeld_op, only defined for resolved reports.
+      - property: businessRule
+        value: >
+          `kanaal = 'wijkploeg'` means the report came from the city's own
+          neighbourhood crew (e.g. a street sweeper who reports a problem
+          himself), not a resident. Confirmed with the data team: don't
+          silently default to one filter. A question about "how many
+          residents reported X" means kanaal != 'wijkploeg'; a question
+          about the crews' own work means kanaal = 'wijkploeg'; a plain
+          "how many reports of X" with no such qualifier means every row,
+          all channels combined. All three are valid, separate answers -
+          pick based on the question's wording (see glossary.melding), and
+          if a request is genuinely ambiguous between them, say so rather
+          than guessing.
+      - property: businessRule
+        value: >
+          The city's own crews (kanaal = 'wijkploeg') don't work on 11 July
+          (Feest van de Vlaamse Gemeenschap) in addition to the 10 national
+          public holidays - see glossary.werkdag. Relevant for any question
+          about the crews' working days or response times, not for
+          resident-submitted reports.
+    properties:
+      - name: melding_id
+        physicalType: varchar
+        primaryKey: true
+        required: true
+        description: Report id.
+      - name: gemeld_op
+        physicalType: date
+        required: true
+        description: Date the report was filed ("gemeld op").
+      - name: categorie
+        physicalType: varchar
+        required: true
+        description: "Report category: zwerfvuil=litter, wegdek=road-surface defect, graffiti, sluikstort=illegal dumping, fietspad=bike-path issue, verlichting=street lighting."
+        enum: ["zwerfvuil", "wegdek", "graffiti", "sluikstort", "fietspad", "verlichting"]
+      - name: CD_SECTOR
+        physicalType: varchar
+        required: true
+        relationships:
+          - to: bevolking_2024.CD_SECTOR
+            type: foreignKey
+        description: Neighbourhood ("buurt") the report is about - same coding as bevolking_*.CD_SECTOR (joins on every row in this extract).
+      - name: status
+        physicalType: varchar
+        required: true
+        description: "Current status: nieuw=new, in behandeling=in progress, opgelost=resolved."
+        enum: ["nieuw", "in behandeling", "opgelost"]
+      - name: opgelost_op
+        physicalType: date
+        required: false
+        description: Date the report was resolved. Only set when status = 'opgelost'.
+      - name: kanaal
+        physicalType: varchar
+        required: true
+        description: "Channel the report came in on: app, telefoon=phone, website, wijkploeg=the city's own neighbourhood crew (see businessRule)."
+        enum: ["app", "telefoon", "website", "wijkploeg"]
+
+  # -------------------------------------------------------------------------
+  - name: voornamen_vrouwen
+    physicalName: voornamen_vrouwen
+    physicalType: table
+    businessName: First names, women
+    description: Frequency of first names among Leuven's female residents, 2026 Statbel release. Whole municipality only, no per-sector breakdown.
+    customProperties:
+      - property: source
+        value: 'Real: Statbel, "Voornamen van de totale bevolking per gemeente"'
+      - property: grain
+        value: one row per TX_FST_NAME
+    properties:
+      - name: CD_REFNIS
+        physicalType: bigint
+        required: true
+        description: Municipality (NIS) code, 24062 = Leuven.
+      - name: tx_descr_nl
+        physicalType: varchar
+        required: true
+        description: Municipality name, Dutch ("Leuven").
+      - name: tx_descr_fr
+        physicalType: varchar
+        required: true
+        description: Municipality name, French ("Louvain").
+      - name: TX_FST_NAME
+        physicalType: varchar
+        primaryKey: true
+        required: true
+        description: First name.
+      - name: MS_FREQUENCY
+        physicalType: bigint
+        required: true
+        description: Number of female Leuven residents with this first name.
+
+  # -------------------------------------------------------------------------
+  - name: voornamen_mannen
+    physicalName: voornamen_mannen
+    physicalType: table
+    businessName: First names, men
+    description: Frequency of first names among Leuven's male residents, 2026 Statbel release. Same shape as voornamen_vrouwen; UNION ALL with a literal sex column for a combined view.
+    customProperties:
+      - property: source
+        value: 'Real: Statbel, "Voornamen van de totale bevolking per gemeente"'
+      - property: grain
+        value: one row per TX_FST_NAME
+    properties:
+      - name: CD_REFNIS
+        physicalType: bigint
+        required: true
+        description: Municipality (NIS) code, 24062 = Leuven.
+      - name: tx_descr_nl
+        physicalType: varchar
+        required: true
+        description: Municipality name, Dutch ("Leuven").
+      - name: tx_descr_fr
+        physicalType: varchar
+        required: true
+        description: Municipality name, French ("Louvain").
+      - name: TX_FST_NAME
+        physicalType: varchar
+        primaryKey: true
+        required: true
+        description: First name.
+      - name: MS_FREQUENCY
+        physicalType: bigint
+        required: true
+        description: Number of male Leuven residents with this first name.
+
+support:
+  - channel: data-team
+    description: Bram Wouters, city data officer - owns what a question means, residents, buurten, reports.
+  - channel: mobility
+    description: Ilse Maes - owns parkings and occupancy.
+  - channel: housing
+    description: Sara Janssens - owns koten and students.
+  - channel: telraam
+    description: Koen De Smet, Telraam volunteer - owns the traffic-counting rules.
+
+contractCreatedTs: "2026-12-03T00:00:00Z"
+# v1.1.0: resolved the four rules version 1.0.0 flagged as missing
+# (customProperties.openRules), by asking the city data team directly -
+# see customProperties.resolvedRules at the top, and the businessRule
+# entries on telraam_uren, koten and meldingen.

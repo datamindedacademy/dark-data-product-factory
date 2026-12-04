@@ -20,3 +20,21 @@ factory-out/
 # final-challenge practice runs 
 submission/
 build/
+.env
+
+data/city.duckdb*
+contract/
+knowledge/
+
+# dbt build output of the implement agent project (agents/implement/dbt)
+agents/implement/dbt/target/
+agents/implement/dbt/logs/
+agents/implement/dbt/dbt_packages/
+*.duckdb
+*.duckdb.wal
+
+# macOS
+.DS_Store
+
+# score_full.py logs (in-between and final results of each run)
+score_logs/

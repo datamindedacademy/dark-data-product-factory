@@ -1,9 +1,11 @@
 """The factory line: a request in, answers out, nobody in the loop.
 
-    intake      input/issue.md                       -> output/spec.json     the line stops unless "ready"
+    intake      input/issue.md (+ input/feedback.md)  -> output/spec.json     the line stops unless "ready"
     implement   input/spec.json (+ input/feedback.md) -> output/answers.json
     review      spec + answers + code                -> output/review.json   } checkers, side by side
-    (rework)    findings -> input/feedback.md -> implement again, up to max_rework times
+    (rework)    findings -> input/feedback.md -> intake or implement again, up to max_rework times
+                a finding's "stage" says which one: "intake" when the spec itself is wrong, else
+                "implement". A checker that says the request is "infeasible" stops the line for good.
 
 agents/line.yaml lists the stations. Add your own agent anywhere: before implement it runs once, in
 order; after implement it is a checker like review, and writes output/<name>.json in the review format.
@@ -65,22 +67,35 @@ async def run_line(issue: Path, agents: dict[str, Path] | None = None, max_rewor
         console.rule(f"[bold]{outcome}[/bold] · ${summary['total_cost_usd']:.3f}")
         return summary
 
+    async def run_intake(n: int) -> dict[str, Any] | None:
+        """Runs intake (round n) and, when it is ready, copies the spec to input/. Otherwise the summary to stop on."""
+        await station("intake", n)
+        try:
+            spec = Spec.load(ws / "output" / "spec.json")
+        except Exception as exc:  # noqa: BLE001
+            return done("intake_failed", error=str(exc)[:500])
+        if spec.status != "ready":
+            for q in spec.open_questions or [spec.reason]:
+                console.print(f"  [yellow]• {q}[/yellow]")
+            return done(f"stopped_{spec.status}", open_questions=spec.open_questions, reason=spec.reason)
+        shutil.copy(ws / "output" / "spec.json", ws / "input" / "spec.json")
+        return None
+
     first, rest = stations[: stations.index("implement")], stations[stations.index("implement") + 1:]
     for name in first:
-        await station(name)
         if name == "intake":
-            try:
-                spec = Spec.load(ws / "output" / "spec.json")
-            except Exception as exc:  # noqa: BLE001
-                return done("intake_failed", error=str(exc)[:500])
-            if spec.status != "ready":
-                for q in spec.open_questions or [spec.reason]:
-                    console.print(f"  [yellow]• {q}[/yellow]")
-                return done(f"stopped_{spec.status}", open_questions=spec.open_questions, reason=spec.reason)
-            shutil.copy(ws / "output" / "spec.json", ws / "input" / "spec.json")
+            if (stop := await run_intake(1)) is not None:
+                return stop
+        else:
+            await station(name)
 
     problems: list[str] = []
+    needs_intake = False
     for rnd in range(1, max_rework + 2):
+        if needs_intake:
+            if (stop := await run_intake(rnd)) is not None:
+                return stop
+            needs_intake = False
         await station("implement", rnd)
         problems = [f"- [answers.json] {p}" for p in
                     answers.shape_problems(answers.load(ws / "output" / "answers.json"), tpl)]
@@ -93,13 +108,18 @@ async def run_line(issue: Path, agents: dict[str, Path] | None = None, max_rewor
             except Exception as exc:  # noqa: BLE001
                 problems.append(f"- [{c}] output/{c}.json is missing or invalid: {str(exc)[:200]}")
                 continue
+            if r.verdict == "infeasible":  # a checker found the request itself cannot be answered: stop for good
+                console.print(f"  [red]✗ {c} says infeasible: {r.reason or r.summary}[/red]")
+                return done("stopped_infeasible", problems, reason=r.reason or r.summary)
             if r.verdict == "request_changes":
                 problems += [f"- [{c}/{f.severity}] {f.question}: {f.message}" for f in r.findings] or \
                             [f"- [{c}] requests changes: {r.summary}"]
+                needs_intake = needs_intake or any(f.stage == "intake" for f in r.findings)
         if not problems or rnd > max_rework:
             break
         (ws / "input" / "feedback.md").write_text("# Findings to address\n\n" + "\n".join(problems) + "\n")
-        console.print(f"[yellow]{len(problems)} findings -> rework[/yellow]")
+        console.print(f"[yellow]{len(problems)} findings -> rework"
+                       f"{' (back to intake)' if needs_intake else ''}[/yellow]")
     return done("answered" if not problems else "answered_with_open_findings", problems)
 
 

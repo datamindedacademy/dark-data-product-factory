@@ -58,6 +58,65 @@ def test_line_reworks_until_the_shape_is_right(tmp_path, monkeypatch):
     assert competition.score(sub, right, cases=cases, baseline={"a.yaml": 1.0, "b.yaml": 0.4})["points"]["benchmark"] == 3.3
 
 
+INTAKE_FIXABLE = (
+    'fb = self.ws.joinpath("input/feedback.md").exists(); '
+    'self.ws.joinpath("output/spec.json").write_text(json.dumps('
+    '{"status": "ready", "questions": [], "assumptions": (["fixed"] if fb else ["wrong"])}))'
+)
+IMPLEMENT_FROM_SPEC = (
+    'spec = json.loads(self.ws.joinpath("input/spec.json").read_text()); '
+    'ok = spec.get("assumptions") == ["fixed"]; '
+    'self.ws.joinpath("output/answers.json").write_text(json.dumps({"Q1": 1 if ok else 0}))'
+)
+REVIEW_BLAMES_INTAKE = (
+    'ans = json.loads(self.ws.joinpath("output/answers.json").read_text()); '
+    'verdict = {"verdict": "approve"} if ans.get("Q1") == 1 else '
+    '{"verdict": "request_changes", "findings": [{"message": "spec missing a fix", "stage": "intake"}]}; '
+    'self.ws.joinpath("output/review.json").write_text(json.dumps(verdict))'
+)
+
+
+def test_line_routes_a_reviewer_finding_back_to_intake(tmp_path, monkeypatch):
+    from factory.line import run_line
+
+    for name, body in [("intake", INTAKE_FIXABLE), ("implement", IMPLEMENT_FROM_SPEC),
+                        ("review", REVIEW_BLAMES_INTAKE)]:
+        (tmp_path / "agents" / name).mkdir(parents=True)
+        (tmp_path / "agents" / name / "agent.py").write_text(FAKE.format(body=body))
+    shutil.copy(paths.AGENTS / "line.yaml", tmp_path / "agents" / "line.yaml")
+    issue = tmp_path / "issue.md"
+    issue.write_text('## Answers\n\n```json\n{"Q1": 0}\n```\n')
+    monkeypatch.setattr(paths, "RUNS", tmp_path / "runs")
+
+    out = asyncio.run(run_line(issue, agents_dir=tmp_path / "agents"))
+    assert out["outcome"] == "answered" and out["answers"] == {"Q1": 1}
+    # the spec was wrong, not the answers: the rework goes back to intake, not just implement
+    assert [s["stage"] for s in out["stations"]] == \
+        ["intake", "implement", "review", "intake", "implement", "review"]
+
+
+REVIEW_INFEASIBLE = ('self.ws.joinpath("output/review.json").write_text(json.dumps('
+                     '{"verdict": "infeasible", "reason": "the data cannot answer this after all"}))')
+
+
+def test_line_stops_for_good_when_a_checker_says_infeasible(tmp_path, monkeypatch):
+    from factory.line import run_line
+
+    for name, body in [("intake", INTAKE), ("implement", IMPLEMENT), ("review", REVIEW_INFEASIBLE)]:
+        (tmp_path / "agents" / name).mkdir(parents=True)
+        (tmp_path / "agents" / name / "agent.py").write_text(FAKE.format(body=body))
+    shutil.copy(paths.AGENTS / "line.yaml", tmp_path / "agents" / "line.yaml")
+    issue = tmp_path / "issue.md"
+    issue.write_text('## Answers\n\n```json\n{"Q1": 0, "Q2": 0}\n```\n')
+    monkeypatch.setattr(paths, "RUNS", tmp_path / "runs")
+
+    out = asyncio.run(run_line(issue, agents_dir=tmp_path / "agents", max_rework=2))
+    assert out["outcome"] == "stopped_infeasible"
+    assert out["reason"] == "the data cannot answer this after all"
+    # no rework round: the line stops on the first infeasible verdict, not after max_rework tries
+    assert [s["stage"] for s in out["stations"]] == ["intake", "implement", "review"]
+
+
 def test_governance_counts_the_models_the_answers_come_from(tmp_path, monkeypatch):
     monkeypatch.setattr(paths, "RUNS", tmp_path / "runs")
     project = tmp_path / "dbt"

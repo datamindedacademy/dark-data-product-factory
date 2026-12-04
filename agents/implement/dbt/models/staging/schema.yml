@@ -1,0 +1,77 @@
+version: 2
+models:
+  - name: stg_telraam
+    description: "Telraam hourly counts per counter segment, joined with the street. Timestamps in UTC and local time (Europe/Brussels)."
+    columns:
+      - name: segment_id
+        description: "Telraam counter segment."
+        data_tests: [not_null]
+      - name: uur_utc
+        description: "Start of the hour in UTC, as delivered."
+        data_tests: [not_null]
+      - name: uur_lokaal
+        description: "Start of the hour in local time (+1 hour in winter, +2 in summer)."
+        data_tests: [not_null]
+      - name: straat
+        description: "Street of the segment."
+        data_tests: [not_null]
+  - name: stg_weer
+    description: "Daily rain and mean temperature in Leuven (Open-Meteo)."
+    columns:
+      - name: datum
+        description: "Day."
+        data_tests: [not_null, unique]
+      - name: neerslag_mm
+        description: "Rain in mm."
+        data_tests: [not_null]
+  - name: stg_parking
+    description: "Parking occupancy feed per hour (free places), joined with the parking name. UTC and local time."
+    columns:
+      - name: parking_id
+        description: "Parking key."
+        data_tests: [not_null]
+      - name: tijdstip_lokaal
+        description: "Start of the hour in local time."
+        data_tests: [not_null]
+      - name: vrije_plaatsen
+        description: "Free places in the hour."
+        data_tests: [not_null]
+  - name: stg_parking_capaciteit
+    description: "Capacity per parking, valid from geldig_vanaf until the next row of that parking."
+    columns:
+      - name: parking_id
+        description: "Parking key."
+        data_tests: [not_null]
+      - name: capaciteit
+        description: "Number of places."
+        data_tests: [not_null]
+  - name: stg_bevolking
+    description: "Statbel residents on 1 January per statistical sector, 2022 to 2024."
+    columns:
+      - name: jaar
+        description: "Year of the 1 January count."
+        data_tests: [not_null, accepted_values: {arguments: {values: [2022, 2023, 2024], quote: false}}]
+      - name: cd_sector
+        description: "Statistical sector code (the neighbourhood)."
+        data_tests: [not_null]
+      - name: statbel
+        description: "Residents counted by Statbel."
+        data_tests: [not_null]
+  - name: stg_koten
+    description: "Student housing register: rooms (kamer) and studios."
+    columns:
+      - name: kot_id
+        description: "Kot key."
+        data_tests: [not_null, unique]
+      - name: type
+        description: "kamer or studio."
+        data_tests: [not_null, accepted_values: {arguments: {values: ['kamer', 'studio']}}]
+  - name: stg_meldingen
+    description: "All reports to the city, including the city's own crew (channel wijkploeg)."
+    columns:
+      - name: melding_id
+        description: "Report key."
+        data_tests: [not_null, unique]
+      - name: kanaal
+        description: "Channel the report came in through."
+        data_tests: [not_null]
