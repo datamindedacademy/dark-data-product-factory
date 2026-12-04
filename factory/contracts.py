@@ -41,12 +41,17 @@ class Finding(_Model):
     question: str = Field(default="", description="Q1, Q2, ... or empty for the whole analysis")
     severity: Literal["blocker", "major", "minor"] = "major"
     message: str
+    stage: Literal["intake", "implement"] = Field(
+        default="implement",
+        description="Which station must fix it: intake when the spec itself is wrong or incomplete, "
+                    "implement when the code or answers do not follow the spec")
 
 
 class Review(_Model):
-    verdict: Literal["approve", "request_changes"]
+    verdict: Literal["approve", "request_changes", "infeasible"]
     findings: list[Finding] = []
     summary: str = ""
+    reason: str = Field(default="", description="Why the request is infeasible, when verdict is infeasible")
 
     @classmethod
     def load(cls, path: Path) -> Review:

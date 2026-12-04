@@ -1,0 +1,8 @@
+# Paths are relative to the workspace folder: run dbt from there, with
+#   dbt build --project-dir output/dbt --profiles-dir output/dbt
+leuven:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: output/dbt/target/city.duckdb

@@ -5,6 +5,8 @@
 # checks the answers, like review, and writes output/<name>.json in the review format.
 stations: [intake, implement, review]
 
-# Rework rounds after a checker sends the answers back. More rounds can fix more, but each one
-# costs money and minutes, and the final stops the line at 45 minutes.
+# Rework rounds after a checker sends the answers back, to intake or to implement depending on the
+# finding. More rounds can fix more, but each one costs money and minutes, and the final stops the
+# line at 45 minutes. A checker that says the request is infeasible stops the line right away,
+# without spending a rework round.
 max_rework: 1

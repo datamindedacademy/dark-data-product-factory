@@ -1,0 +1,8 @@
+id: line-04-van-even-2023
+stage: line
+question: Hoeveel mensen woonden er op 1 januari 2023 in de buurt Van Even, studenten in een kot meegerekend?
+answer: 1693. Statbel alone gives 663; add one resident per student room (1030 rooms registered before 2023 and not stopped before 2023). Studios are not added.
+tags: [residents]
+grading:
+  type: number
+  value: 1693

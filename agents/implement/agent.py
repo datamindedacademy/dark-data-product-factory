@@ -1,5 +1,6 @@
 """Implement: answers the questions of the spec from the data."""
 
+import shutil
 from pathlib import Path
 
 from factory.agent import base_agent
@@ -9,9 +10,9 @@ HERE = Path(__file__).parent
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/answers.json.
 TASK = """Answer the questions in input/spec.json from the data in data/.
 
-Write the code that computes the answers to output/analysis.py (Python with duckdb) or
-output/analysis.sql, run it, and write the answers to output/answers.json in the format the
-request asks for (input/issue.md, section "Answers").
+output/dbt/ already holds a dbt project with the city's rules as tested models. Read
+your instructions: you deliver that project, with an `answers` model, and write the answers
+to output/answers.json in the format the request asks for (input/issue.md, section "Answers").
 
 If input/feedback.md exists, a reviewer sent your previous answers back: fix every finding."""
 
@@ -35,6 +36,9 @@ If input/feedback.md exists, a reviewer sent your previous answers back: fix eve
 
 
 def build(workspace):
+    # The city's rules as tested dbt models: the agent builds on them and delivers the project in output/dbt/.
+    shutil.copytree(HERE / "dbt", workspace / "output" / "dbt", dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("target", "logs", "*.duckdb"))
     return base_agent(
         workspace,
         # Who the agent is and how it works: which tables to trust, how to join them, what to check

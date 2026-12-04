@@ -1,0 +1,114 @@
+version: 2
+models:
+  - name: kalender
+    description: "One row per day of 2024 and 2025 with the city's working-day rule: Monday to Friday and not a public holiday."
+    columns:
+      - name: datum
+        description: "Day."
+        data_tests: [not_null, unique]
+      - name: is_feestdag
+        description: "True on a public holiday."
+        data_tests: [not_null]
+      - name: is_werkdag
+        description: "True on a working day (Monday to Friday, not a public holiday)."
+        data_tests: [not_null]
+  - name: weer_dag
+    description: "Rain per day classified as the city does: rainy day at least 1 mm, dry day exactly 0 mm, in between neither (dag_type is empty)."
+    columns:
+      - name: datum
+        description: "Day."
+        data_tests: [not_null, unique]
+      - name: dag_type
+        description: "regen, droog, or empty for a day that is neither."
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['regen', 'droog']}
+  - name: telraam_uur
+    description: "Reliable Telraam hours (uptime at least 0.5) in local time, per street. Counts already scaled by Telraam; night traffic is in neither bike nor car."
+    columns:
+      - name: straat
+        description: "Street of the counter."
+        data_tests: [not_null]
+      - name: uur_lokaal
+        description: "Start of the hour in local time."
+        data_tests: [not_null]
+      - name: uptime
+        description: "Share of the hour the camera worked, at least 0.5 here."
+        data_tests: [not_null]
+  - name: telraam_dag_7_19
+    description: "Per street and local day, bike/car/heavy/pedestrian totals from 7:00 to 19:00, only for days where all 12 hours are reliable."
+    columns:
+      - name: straat
+        description: "Street of the counter."
+        data_tests: [not_null]
+      - name: datum
+        description: "Local day."
+        data_tests: [not_null]
+      - name: fietsers
+        description: "Bikes in the window."
+        data_tests: [not_null]
+      - name: autos
+        description: "Cars in the window."
+        data_tests: [not_null]
+  - name: parking_uur
+    description: "Reliable parking hours in local time with occupancy = 1 - free/capacity of that day, full at 95% or more. Hours of a stuck sensor (value unchanged more than 6 hours) are dropped. An average over a window is the mean over all remaining hours; a missing hour is left out without dropping the rest of its day."
+    columns:
+      - name: parking
+        description: "Parking name."
+        data_tests: [not_null]
+      - name: tijdstip_lokaal
+        description: "Start of the hour in local time."
+        data_tests: [not_null]
+      - name: capaciteit
+        description: "Capacity valid on that local day."
+        data_tests: [not_null]
+      - name: bezetting
+        description: "Occupancy between 0 and 1 (1 = every place taken)."
+        data_tests: [not_null]
+      - name: is_vol
+        description: "True when occupancy is 95% or more."
+        data_tests: [not_null]
+  - name: inwoners_sector
+    description: "Residents on 1 January per statistical sector (neighbourhood): Statbel plus one per student room. Studios are not added. is_buurt is false for the unlocatable sector ZZZZ."
+    columns:
+      - name: jaar
+        description: "Year of the 1 January count."
+        data_tests: [not_null]
+      - name: cd_sector
+        description: "Statistical sector code."
+        data_tests: [not_null]
+      - name: inwoners
+        description: "Statbel residents plus student rooms."
+        data_tests: [not_null]
+      - name: is_buurt
+        description: "False for sector ZZZZ, which stays out of rankings."
+        data_tests: [not_null]
+  - name: buurt_groei
+    description: "Growth in residents between two 1 January dates per neighbourhood, only neighbourhoods with at least 500 residents in the first year and without ZZZZ."
+    columns:
+      - name: cd_sector
+        description: "Statistical sector code."
+        data_tests: [not_null]
+      - name: groei_procent
+        description: "Growth in percent of the first year."
+        data_tests: [not_null]
+  - name: meldingen_uniek
+    description: "Resident reports each problem once: channel wijkploeg left out, and a report within 3 days after an earlier one of the same category and sector is a duplicate."
+    columns:
+      - name: melding_id
+        description: "Report key."
+        data_tests: [not_null, unique]
+      - name: kanaal
+        description: "Channel (never wijkploeg here)."
+        data_tests:
+          - accepted_values:
+              arguments: {values: ['app', 'telefoon', 'website']}
+  - name: meldingen_oplostijd
+    description: "Working days to solve per solved unique resident report; the day of reporting does not count and 11 July is not a working day."
+    columns:
+      - name: melding_id
+        description: "Report key."
+        data_tests: [not_null, unique]
+      - name: werkdagen_tot_oplossing
+        description: "Working days from the day after reporting up to and including the day solved."
+        data_tests: [not_null]
