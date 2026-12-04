@@ -1,5 +1,6 @@
 """Implement: answers the questions of the spec from the data."""
 
+import shutil
 from pathlib import Path
 
 from factory.agent import base_agent
@@ -34,9 +35,18 @@ def check_answers_tool(workspace):
 # docs = MCPTools(url="https://mcp.context7.com/mcp", transport="streamable-http")
 
 
+def with_dbt_project(workspace):
+    """Put the city's dbt project in the workspace as output/dbt, once: a rework round keeps what implement wrote."""
+    target = workspace / "output" / "dbt"
+    if not (target / "dbt_project.yml").is_file():
+        shutil.copytree(HERE.parent / "dbt", target, ignore=shutil.ignore_patterns("target", "logs", "dbt_packages", "*.duckdb*"),
+                        dirs_exist_ok=True)
+    return workspace
+
+
 def build(workspace):
     return base_agent(
-        workspace,
+        with_dbt_project(workspace),
         # Who the agent is and what to check before answering, then the city's rules from agents/rules.md,
         # which intake and review read too.
         instructions=(HERE / "instructions.md").read_text() + "\n\n" + (HERE.parent / "rules.md").read_text(),

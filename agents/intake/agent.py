@@ -1,5 +1,6 @@
 """Intake: turns the request into a spec that says how to answer each question."""
 
+import shutil
 from pathlib import Path
 
 from factory.agent import base_agent
@@ -39,9 +40,18 @@ def list_tables_tool(workspace):
     return list_tables
 
 
+def with_dbt_project(workspace):
+    """Put the city's dbt project in the workspace as output/dbt, once: a rework round keeps what implement wrote."""
+    target = workspace / "output" / "dbt"
+    if not (target / "dbt_project.yml").is_file():
+        shutil.copytree(HERE.parent / "dbt", target, ignore=shutil.ignore_patterns("target", "logs", "dbt_packages", "*.duckdb*"),
+                        dirs_exist_ok=True)
+    return workspace
+
+
 def build(workspace):
     return base_agent(
-        workspace,
+        with_dbt_project(workspace),
         # Who the agent is and how it works, then the city's rules from agents/rules.md, which review reads too.
         instructions=(HERE / "instructions.md").read_text() + "\n\n" + (HERE.parent / "rules.md").read_text(),
         # skills=[HERE / "skills" / "leuven-rules"],   # a folder with a SKILL.md (name + description on top)
