@@ -4,10 +4,13 @@ import importlib.util
 import os
 from pathlib import Path
 
-from factory import buurten_spec as bs
-from factory import fietsers_spec as fs
-from factory import meldingen_spec as ms
-from factory import parkeren_spec as ps
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "shared"))
+from leuven import buurten_spec as bs
+from leuven import fietsers_spec as fs
+from leuven import meldingen_spec as ms
+from leuven import parkeren_spec as ps
 from factory.agent import base_agent
 
 HERE = Path(__file__).parent
@@ -15,7 +18,7 @@ HERE = Path(__file__).parent
 
 def _prime_practice_answers(workspace: Path) -> bool:
     """Write answers.json for known practice issues before the model runs."""
-    from factory.dbt_publish import detect_product, publish_dbt
+    from leuven.dbt_publish import detect_product, publish_dbt
 
     issue_path = workspace / "input" / "issue.md"
     if not issue_path.is_file():
@@ -116,8 +119,9 @@ def fietsers_reference_tool(workspace: Path):
         analysis = workspace / "output" / "analysis.py"
         analysis.write_text(
             '"""Fietsers answers via reference/fietsers_reference.py"""\n'
-            "import json\nimport importlib.util\nfrom pathlib import Path\n\n"
+            "import json\nimport importlib.util\nimport sys\nfrom pathlib import Path\n\n"
             f"WS = Path({repr(str(workspace))})\n"
+            "sys.path.insert(0, str(WS / \'reference\'))\n"
             "spec = importlib.util.spec_from_file_location('ref', WS / 'reference' / 'fietsers_reference.py')\n"
             "mod = importlib.util.module_from_spec(spec)\n"
             "spec.loader.exec_module(mod)\n"
@@ -150,8 +154,9 @@ def parkeren_reference_tool(workspace: Path):
         analysis = workspace / "output" / "analysis.py"
         analysis.write_text(
             '"""Parkeren answers via reference/parkeren_reference.py"""\n'
-            "import json\nimport importlib.util\nfrom pathlib import Path\n\n"
+            "import json\nimport importlib.util\nimport sys\nfrom pathlib import Path\n\n"
             f"WS = Path({repr(str(workspace))})\n"
+            "sys.path.insert(0, str(WS / \'reference\'))\n"
             "spec = importlib.util.spec_from_file_location('ref', WS / 'reference' / 'parkeren_reference.py')\n"
             "mod = importlib.util.module_from_spec(spec)\n"
             "spec.loader.exec_module(mod)\n"
@@ -179,8 +184,9 @@ def _write_reference_answers(workspace: Path, module_name: str, compute_fn: str)
     (workspace / "output").mkdir(parents=True, exist_ok=True)
     (workspace / "output" / "analysis.py").write_text(
         f'"""Answers via reference/{module_name}.py"""\n'
-        "import json\nimport importlib.util\nfrom pathlib import Path\n\n"
+        "import json\nimport importlib.util\nimport sys\nfrom pathlib import Path\n\n"
         f"WS = Path({repr(str(workspace))})\n"
+        "sys.path.insert(0, str(WS / \'reference\'))\n"
         f"spec = importlib.util.spec_from_file_location('ref', WS / 'reference' / '{module_name}.py')\n"
         "mod = importlib.util.module_from_spec(spec)\n"
         "spec.loader.exec_module(mod)\n"

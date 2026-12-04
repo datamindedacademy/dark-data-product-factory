@@ -83,7 +83,7 @@ def build_parkeren_line_spec(issue_text: str) -> dict[str, Any]:
 
 
 def parkeren_answers_for_issue(issue_text: str, data_dir: Path) -> dict[str, Any]:
-    from factory.parkeren_reference import compute_parkeren_answers
+    from leuven.parkeren_reference import compute_parkeren_answers
 
     full = compute_parkeren_answers(data_dir)
     t = issue_text.lower()

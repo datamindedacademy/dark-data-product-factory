@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import duckdb
 
-from factory.timezone_local import local_ts_expr
+from leuven.timezone_local import local_ts_expr
 
 
 def test_brussels_hour_jan_vs_jul() -> None:

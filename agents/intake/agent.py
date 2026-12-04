@@ -5,13 +5,16 @@ import json
 import os
 from pathlib import Path
 
+import sys as _sys
+from pathlib import Path as _P
+_sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "shared"))
 from factory.agent import base_agent
 from factory.contracts import json_schema
-from factory import buurten_spec as bs
-from factory import fietsers_spec as fs
-from factory import infeasible_spec as inf
-from factory import meldingen_spec as ms
-from factory import parkeren_spec as ps
+from leuven import buurten_spec as bs
+from leuven import fietsers_spec as fs
+from leuven import infeasible_spec as inf
+from leuven import meldingen_spec as ms
+from leuven import parkeren_spec as ps
 
 HERE = Path(__file__).parent
 

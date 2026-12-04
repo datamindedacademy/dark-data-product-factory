@@ -7,19 +7,19 @@ import math
 from benchmark.core import Case, keyword_hit
 from benchmark.stages.line import request as line_request
 from factory import paths
-from factory.buurten_spec import (
+from leuven.buurten_spec import (
     build_buurten_line_spec,
     buurten_answers_for_issue,
     line_mentions_for_issue as buurten_line_mentions,
 )
 from factory.contracts import Spec
-from factory.fietsers_spec import (
+from leuven.fietsers_spec import (
     build_fietsers_line_spec,
     check_keywords,
     fietsers_answers_for_issue,
     line_mentions_for_issue as fietsers_line_mentions,
 )
-from factory.parkeren_spec import (
+from leuven.parkeren_spec import (
     build_parkeren_line_spec,
     line_mentions_for_issue as parkeren_line_mentions,
     parkeren_answers_for_issue,

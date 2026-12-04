@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import datetime as dt
 
-from factory.calendars import (
+from leuven.calendars import (
     is_crew_working_day,
     is_working_day,
     resolution_working_days,

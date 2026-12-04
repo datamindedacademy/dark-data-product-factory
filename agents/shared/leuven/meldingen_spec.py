@@ -146,7 +146,7 @@ def write_meldingen_line_spec(workspace: Path) -> dict[str, Any]:
 def meldingen_answers_for_issue(issue_text: str, data_dir: Path) -> dict[str, Any]:
     """Map reference meldingen answers to the shape in the issue's Answers template."""
     from factory.answers import template
-    from factory.meldingen_reference import compute_meldingen_answers
+    from leuven.meldingen_reference import compute_meldingen_answers
 
     full = compute_meldingen_answers(data_dir)
     if is_meldingen_issue(issue_text):

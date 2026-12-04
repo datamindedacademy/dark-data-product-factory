@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from factory import answers
-from factory.parkeren_reference import compute_parkeren_answers
+from leuven.parkeren_reference import compute_parkeren_answers
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "raw"

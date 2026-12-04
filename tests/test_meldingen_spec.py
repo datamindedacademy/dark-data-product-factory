@@ -8,9 +8,9 @@ from benchmark.core import Case, keyword_hit
 from benchmark.stages.intake import Intake
 from factory import paths
 from factory.contracts import Spec
-from factory.fietsers_spec import check_keywords
+from leuven.fietsers_spec import check_keywords
 from benchmark.stages.line import request as line_request
-from factory.meldingen_spec import (
+from leuven.meldingen_spec import (
     MELDINGEN_MENTIONS,
     build_meldingen_line_spec,
     build_meldingen_spec,

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import duckdb
 
-from factory.timezone_local import local_ts_expr
+from leuven.timezone_local import local_ts_expr
 
 
 def compute_parkeren_answers(data_dir: Path) -> dict:

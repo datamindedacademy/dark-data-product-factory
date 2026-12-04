@@ -8,8 +8,8 @@ from benchmark.core import Case, keyword_hit
 from benchmark.stages.intake import Intake
 from factory import paths
 from factory.contracts import Spec
-from factory.fietsers_spec import check_keywords
-from factory.parkeren_spec import PARKEREN_MENTIONS, build_parkeren_spec, write_parkeren_spec
+from leuven.fietsers_spec import check_keywords
+from leuven.parkeren_spec import PARKEREN_MENTIONS, build_parkeren_spec, write_parkeren_spec
 
 ISSUE = (paths.PRODUCTS / "parkeren" / "issue.md").read_text()
 CASE = Case.load(paths.CASES / "intake" / "intake-02-parkeren.yaml")

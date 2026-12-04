@@ -8,8 +8,8 @@ from benchmark.core import Case, keyword_hit
 from benchmark.stages.intake import Intake
 from factory import paths
 from factory.contracts import Spec
-from factory.fietsers_spec import check_keywords
-from factory.infeasible_spec import (
+from leuven.fietsers_spec import check_keywords
+from leuven.infeasible_spec import (
     NACHTLAWAAI_MENTIONS,
     PARKING_KOSTEN_MENTIONS,
     build_nachtlawaai_spec,

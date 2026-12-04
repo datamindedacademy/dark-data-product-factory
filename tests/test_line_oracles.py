@@ -4,10 +4,10 @@ from __future__ import annotations
 
 from benchmark.core import Case
 from factory import paths
-from factory.buurten_reference import residents_on
-from factory.fietsers_reference import mean_weekday_bikes
-from factory.meldingen_reference import compute_meldingen_answers
-from factory.parkeren_reference import compute_parkeren_answers
+from leuven.buurten_reference import residents_on
+from leuven.fietsers_reference import mean_weekday_bikes
+from leuven.meldingen_reference import compute_meldingen_answers
+from leuven.parkeren_reference import compute_parkeren_answers
 
 DATA = paths.DATA
 

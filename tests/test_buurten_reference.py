@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from factory import answers
-from factory.buurten_reference import compute_buurten_answers, residents_on
+from leuven.buurten_reference import compute_buurten_answers, residents_on
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "raw"

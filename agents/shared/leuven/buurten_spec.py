@@ -82,7 +82,7 @@ def build_buurten_line_spec(issue_text: str) -> dict[str, Any]:
 
 
 def buurten_answers_for_issue(issue_text: str, data_dir: Path) -> dict[str, Any]:
-    from factory.buurten_reference import residents_on
+    from leuven.buurten_reference import residents_on
 
     year = 2024 if "2024" in issue_text else 2023
     pairs = buurten_line_residents(issue_text)

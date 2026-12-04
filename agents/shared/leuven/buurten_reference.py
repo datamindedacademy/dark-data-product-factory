@@ -7,7 +7,7 @@ from pathlib import Path
 
 import duckdb
 
-from factory.student_rooms import room_counts_by_sector
+from leuven.student_rooms import room_counts_by_sector
 
 
 def _load_population(con: duckdb.DuckDBPyConnection, data_dir: Path, year: int) -> None:

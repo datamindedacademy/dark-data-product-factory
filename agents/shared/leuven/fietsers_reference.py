@@ -7,8 +7,8 @@ from pathlib import Path
 
 import duckdb
 
-from factory.calendars import holidays_sql
-from factory.timezone_local import local_ts_expr
+from leuven.calendars import holidays_sql
+from leuven.timezone_local import local_ts_expr
 
 
 def mean_weekday_bikes(

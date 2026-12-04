@@ -7,17 +7,17 @@ import shutil
 from pathlib import Path
 
 from factory import answers, competition, paths, workspace
-from factory.buurten_reference import compute_buurten_answers
-from factory.fietsers_reference import compute_fietsers_answers
-from factory.meldingen_reference import compute_meldingen_answers
-from factory.parkeren_reference import compute_parkeren_answers
+from leuven.buurten_reference import compute_buurten_answers
+from leuven.fietsers_reference import compute_fietsers_answers
+from leuven.meldingen_reference import compute_meldingen_answers
+from leuven.parkeren_reference import compute_parkeren_answers
 
 
 def _rebuild_in_workspace(product: str, tmp_path: Path) -> Path:
     run_dir = tmp_path / "run"
     ws = workspace.create(run_dir)
     shutil.copytree(paths.DATA, ws / "data", dirs_exist_ok=True)
-    from factory.dbt_publish import publish_dbt
+    from leuven.dbt_publish import publish_dbt
 
     status = publish_dbt(ws, product)
     assert status.startswith("ok"), status

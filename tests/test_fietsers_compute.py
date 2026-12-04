@@ -7,7 +7,7 @@ from pathlib import Path
 
 from factory import answers
 
-from factory.fietsers_reference import compute_fietsers_answers
+from leuven.fietsers_reference import compute_fietsers_answers
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "raw"

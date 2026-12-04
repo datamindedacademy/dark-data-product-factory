@@ -123,7 +123,7 @@ def build_fietsers_line_spec(issue_text: str) -> dict[str, Any]:
 
 
 def fietsers_answers_for_issue(issue_text: str, data_dir: Path) -> dict[str, Any]:
-    from factory.fietsers_reference import mean_weekday_bikes
+    from leuven.fietsers_reference import mean_weekday_bikes
 
     street, weather = telraam_line_params(issue_text)
     return {"Q1": mean_weekday_bikes(data_dir, street, weather=weather)}

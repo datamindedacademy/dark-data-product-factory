@@ -8,7 +8,7 @@ from pathlib import Path
 
 import duckdb
 
-from factory.calendars import resolution_working_days
+from leuven.calendars import resolution_working_days
 
 
 def _is_resident(kanaal: str) -> bool:

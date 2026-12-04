@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from factory.student_rooms import is_room_eligible
+from leuven.student_rooms import is_room_eligible
 
 
 def test_room_eligibility_examples_2024() -> None:
