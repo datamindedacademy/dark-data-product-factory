@@ -1,0 +1,8 @@
+id: line-09-leuven-bewoners-2023
+stage: line
+question: Hoeveel mensen woonden er op 1 januari 2023 in Leuven?
+answer: 119269 residents in the city sense, Statbel 2023 (103009) plus one person per student room (kamer, not studio) registered before 2023 and not stopped before 2023.
+tags: [residents, student-rooms]
+grading:
+  type: number
+  value: 119269

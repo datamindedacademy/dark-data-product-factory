@@ -1,4 +1,4 @@
-.PHONY: install test oracle baseline phoenix
+.PHONY: install test oracle baseline phoenix ask
 
 install:            ## install dependencies into .venv
 	uv sync --python 3.15 --extra dev
@@ -14,3 +14,6 @@ baseline:           ## run every baseline agent 3x (costs API credits)
 
 phoenix:            ## trace viewer at http://localhost:6006 (leave it running; agent runs show up there)
 	bash .devcontainer/start-phoenix.sh
+
+ask:                ## prompt for one question and run factory line (costs API credits)
+	bash scripts/ask.sh

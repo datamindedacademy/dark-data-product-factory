@@ -1,0 +1,8 @@
+id: line-05-brusselsestraat-droog
+stage: line
+question: Hoeveel fietsers passeren er gemiddeld op een droge gewone werkdag in 2025 tussen 7 en 19 uur in de Brusselsestraat?
+answer: Same Telraam day rules as weekday mean, joined to weer; droog = 0 mm; regen days excluded from this mean.
+tags: [telraam, weather]
+grading:
+  type: number
+  value: 6737.423559322034

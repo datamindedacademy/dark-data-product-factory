@@ -1,0 +1,5 @@
+name: leuven
+profile: leuven
+model-paths: [models]
+vars:
+  product: fietsers

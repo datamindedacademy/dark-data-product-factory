@@ -1,0 +1,8 @@
+id: line-11-sint-jacob-middag
+stage: line
+question: Hoe vol stond parking Sint-Jacob gemiddeld van maandag tot vrijdag tussen 12 en 15 uur in 2025?
+answer: 0.6961 (share of places taken). Timestamps are UTC, so convert to Belgian local time with summer time before picking hours 12, 13 and 14; occupancy uses that day's capacity; drop hours of a feed that stays unchanged for more than 6 hours.
+tags: [parking]
+grading:
+  type: number
+  value: 0.6961291252341836

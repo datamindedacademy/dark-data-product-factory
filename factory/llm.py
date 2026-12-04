@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 
-MODEL = "anthropic/claude-haiku-5.5"  # small and cheap on purpose: the baseline leaves room
+MODEL = "deepseek/deepseek-v4.1-flash-1017"
 
 
 def model(effort: str | None = None):

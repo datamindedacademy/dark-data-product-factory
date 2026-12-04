@@ -13,6 +13,7 @@ Everything that crosses a job boundary is data: grade only reads JSON.
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -20,6 +21,10 @@ from pathlib import Path
 from typing import Any
 
 from factory import answers, paths, workspace
+
+_CASE_YAML = re.compile(r"^benchmark/cases/[a-z_]+/[^/]+\.yaml$")
+ORG_BASELINE_SCORES = paths.BENCHMARK / "org-baseline-scores.json"
+MAX_TEAM_CASES = 6
 
 # Points per component (sum = 100). Efficiency: full marks at or below the first value, zero at or
 # above the second, and scaled by correctness. Calibrate on a baseline run before the day.
@@ -65,6 +70,9 @@ def rebuild(project: Path, out: Path, timeout: int = 900) -> str:
     shutil.copytree(project, ws / DBT, ignore=_NOT_SOURCE)
     dbt = [str(Path(sys.executable).with_name("dbt"))]
     where = ["--project-dir", str(DBT), "--profiles-dir", str(DBT)]
+    vars_path = project / "dbt_vars.json"
+    if vars_path.is_file():
+        where += ["--vars", vars_path.read_text()]
     try:
         build = subprocess.run([*dbt, "build", *where], cwd=ws, capture_output=True, text=True, timeout=timeout, check=False)
         (out / "rebuild.log").write_text(build.stdout[-20000:] + build.stderr[-5000:])
@@ -117,6 +125,84 @@ def governance(rebuilt: Path | None, given: Any) -> tuple[float, str]:
     match = sum(same.values()) / len(same) if same else 0.0
     return match * (d + t) / 2, (f"{len(used)} models behind the answers: {d:.0%} described, {t:.0%} of "
                                  f"{len(columns)} declared columns tested; they reproduce {match:.0%} of the answers")
+
+
+def _git_base_ref() -> str | None:
+    for ref in ("origin/main", "main"):
+        if subprocess.run(
+            ["git", "rev-parse", "--verify", ref],
+            cwd=paths.ROOT,
+            capture_output=True,
+            check=False,
+        ).returncode == 0:
+            return ref
+    r = subprocess.run(
+        ["git", "merge-base", "HEAD", "HEAD~1"],
+        cwd=paths.ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
+
+
+def team_benchmark_case_paths() -> list[Path]:
+    """YAML case files added on this branch (same filter as competition CI), for local scoring."""
+    added: list[str] = []
+    base = _git_base_ref()
+    if base:
+        r = subprocess.run(
+            ["git", "diff", "--name-only", "--diff-filter=A", f"{base}...HEAD", "--", "benchmark/cases"],
+            cwd=paths.ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if r.returncode == 0:
+            added = [ln.strip() for ln in r.stdout.splitlines() if ln.strip()]
+    paths_out = [paths.ROOT / p for p in added if _CASE_YAML.match(p)]
+    if not paths_out:
+        if ORG_BASELINE_SCORES.is_file():
+            return [paths.ROOT / k for k in json.loads(ORG_BASELINE_SCORES.read_text())][:MAX_TEAM_CASES]
+        return []
+    if len(paths_out) <= MAX_TEAM_CASES:
+        return paths_out
+    # Final allows six new YAMLs; keep cases the baseline still fails first.
+    baseline: dict[str, float] = {}
+    if ORG_BASELINE_SCORES.is_file():
+        baseline = {k: float(v) for k, v in json.loads(ORG_BASELINE_SCORES.read_text()).items()}
+    rel = lambda p: str(p.relative_to(paths.ROOT))  # noqa: E731
+    counting = [p for p in paths_out if baseline.get(rel(p), 0.0) < BASELINE_PASS]
+    rest = [p for p in paths_out if p not in counting]
+    return (counting + rest)[:MAX_TEAM_CASES]
+
+
+def benchmark_grade_inputs(
+    cases_file: Path | None,
+    baseline_file: Path | None,
+) -> tuple[dict[str, Any] | None, dict[str, float] | None]:
+    """Cases validity map and baseline scores for `factory score` (explicit JSON or auto-discovery)."""
+    if cases_file and cases_file.is_file():
+        cases = json.loads(cases_file.read_text())
+        baseline = (
+            json.loads(baseline_file.read_text())
+            if baseline_file and baseline_file.is_file()
+            else None
+        )
+        return cases, baseline
+
+    case_paths = team_benchmark_case_paths()
+    if not case_paths:
+        return None, None
+
+    cases = {str(p.relative_to(paths.ROOT)): valid_case(p) for p in case_paths}
+    baseline: dict[str, float] | None = None
+    if baseline_file and baseline_file.is_file():
+        baseline = json.loads(baseline_file.read_text())
+    elif ORG_BASELINE_SCORES.is_file():
+        raw = json.loads(ORG_BASELINE_SCORES.read_text())
+        baseline = {k: float(v) for k, v in raw.items() if k in cases}
+    return cases, baseline
 
 
 def valid_case(path: Path) -> tuple[bool, str]:
