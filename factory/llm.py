@@ -19,5 +19,7 @@ def model(effort: str | None = None):
     if not key:
         raise RuntimeError("set LLM_API_KEY to an OpenRouter API key")
     # max_tokens: provider defaults are small, and a reasoning model that runs out mid-answer just stops
+    # retries: a rate limit at the provider (429) is not the agent's doing. Wait 5, 10, 20, 40, 80 s and try again.
     return OpenRouter(id=MODEL, api_key=key, reasoning_effort=effort, max_tokens=16_000,
-                      extra_body={"usage": {"include": True}})
+                      extra_body={"usage": {"include": True}},
+                      retries=5, delay_between_retries=5, exponential_backoff=True)
