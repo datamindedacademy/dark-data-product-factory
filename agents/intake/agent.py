@@ -31,13 +31,13 @@ def _prime_practice_spec(workspace: Path) -> bool:
     if not issue_path.is_file():
         return False
     issue = issue_path.read_text()
-    if fs.is_fietsers_issue(issue):
+    if fs.is_fietsers_related(issue):
         fs.write_fietsers_spec(workspace)
         return True
-    if ps.is_parkeren_issue(issue):
+    if ps.is_parkeren_related(issue):
         ps.write_parkeren_spec(workspace)
         return True
-    if bs.is_buurten_issue(issue):
+    if bs.is_buurten_related(issue):
         bs.write_buurten_spec(workspace)
         return True
     if inf.is_parking_kosten_issue(issue):
@@ -46,23 +46,31 @@ def _prime_practice_spec(workspace: Path) -> bool:
     if inf.is_nachtlawaai_issue(issue):
         inf.write_nachtlawaai_spec(workspace)
         return True
-    if ms.is_meldingen_issue(issue):
+    if ms.is_meldingen_related(issue):
         ms.write_meldingen_spec(workspace)
         return True
     return False
 
 
 def _mentions_for_issue(issue_text: str) -> list[dict] | None:
+    if fs.is_fietsers_line_issue(issue_text):
+        return fs.line_mentions_for_issue(issue_text)
     if fs.is_fietsers_issue(issue_text):
         return fs.FIETSERS_MENTIONS
+    if ps.is_parkeren_line_issue(issue_text):
+        return ps.line_mentions_for_issue(issue_text)
     if ps.is_parkeren_issue(issue_text):
         return ps.PARKEREN_MENTIONS
+    if bs.is_buurten_line_issue(issue_text):
+        return bs.line_mentions_for_issue(issue_text)
     if bs.is_buurten_issue(issue_text):
         return bs.BUURTEN_MENTIONS
     if inf.is_parking_kosten_issue(issue_text):
         return inf.PARKING_KOSTEN_MENTIONS
     if inf.is_nachtlawaai_issue(issue_text):
         return inf.NACHTLAWAAI_MENTIONS
+    if ms.is_meldingen_line_issue(issue_text):
+        return ms.line_mentions_for_issue(issue_text)
     if ms.is_meldingen_issue(issue_text):
         return ms.MELDINGEN_MENTIONS
     return None
@@ -90,7 +98,7 @@ def write_fietsers_spec_tool(workspace: Path):
     def write_fietsers_spec() -> str:
         """If the issue is the fietsers practice product, write output/spec.json from specs/ rules and return JSON."""
         issue = (workspace / "input" / "issue.md").read_text()
-        if not fs.is_fietsers_issue(issue):
+        if not fs.is_fietsers_related(issue):
             return "error: issue does not look like the fietsers practice product (Brusselsestraat + Telraam + Q1–Q3)."
         spec = fs.write_fietsers_spec(workspace)
         return json.dumps(spec, indent=2)
@@ -102,7 +110,7 @@ def write_parkeren_spec_tool(workspace: Path):
     def write_parkeren_spec() -> str:
         """If the issue is the parkeren practice product, write output/spec.json from specs/parking.md and return JSON."""
         issue = (workspace / "input" / "issue.md").read_text()
-        if not ps.is_parkeren_issue(issue):
+        if not ps.is_parkeren_related(issue):
             return "error: issue does not look like the parkeren practice product (parking / Ladeuze + Q1–Q3)."
         spec = ps.write_parkeren_spec(workspace)
         return json.dumps(spec, indent=2)
@@ -114,7 +122,7 @@ def write_buurten_spec_tool(workspace: Path):
     def write_buurten_spec() -> str:
         """If the issue is the buurten practice product, write output/spec.json from neighborhood rules and return JSON."""
         issue = (workspace / "input" / "issue.md").read_text()
-        if not bs.is_buurten_issue(issue):
+        if not bs.is_buurten_related(issue):
             return "error: issue does not look like the buurten practice product (buurten + Q1–Q4)."
         spec = bs.write_buurten_spec(workspace)
         return json.dumps(spec, indent=2)
@@ -150,8 +158,8 @@ def write_meldingen_spec_tool(workspace: Path):
     def write_meldingen_spec() -> str:
         """If the issue is the meldingen practice product, write output/spec.json from citizen-report rules."""
         issue = (workspace / "input" / "issue.md").read_text()
-        if not ms.is_meldingen_issue(issue):
-            return "error: issue does not look like the meldingen practice product (meldingen + zwerfvuil + Q1–Q3)."
+        if not ms.is_meldingen_related(issue):
+            return "error: issue does not look like meldingen (practice product or resident meldingen question)."
         spec = ms.write_meldingen_spec(workspace)
         return json.dumps(spec, indent=2)
 

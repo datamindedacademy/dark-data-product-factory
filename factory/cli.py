@@ -46,7 +46,7 @@ def line(issue: Path, swaps: tuple[str, ...], max_rework: int | None) -> None:
 @click.option("--baseline", type=click.Path(exists=True, path_type=Path), default=None,
               help="JSON from factory ci baseline-cases")
 def score(run_dir: Path | None, right: Path | None, cases: Path | None, baseline: Path | None) -> None:
-    """Score a line run like the final. Benchmark points need --cases (and optionally --baseline)."""
+    """Score a line run like the final. Benchmark points use team cases when --cases is omitted."""
     from factory import competition
 
     if not run_dir:
@@ -72,8 +72,7 @@ def score(run_dir: Path | None, right: Path | None, cases: Path | None, baseline
     duration = (run_dir / "line_summary.json").stat().st_mtime - started
     built = competition.rebuild(run_dir / "workspace" / competition.DBT, run_dir / "rebuilt")  # as the final does
     console.print(f"[dim]dbt project: {built}[/]")
-    c = json.loads(cases.read_text()) if cases else None
-    b = json.loads(baseline.read_text()) if baseline else None
+    c, b = competition.benchmark_grade_inputs(cases, baseline)
     s = competition.score(sub, right, duration_s=duration, cases=c, baseline=b, rebuilt=run_dir / "rebuilt")
     console.print(competition.score_markdown(run_dir.name, s), markup=False)
 

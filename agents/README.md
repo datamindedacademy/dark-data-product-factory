@@ -30,9 +30,10 @@ When the agent stops improving, take the next one.
 products before the model runs. To benchmark the model on rules alone (closer to the final), set
 `FACTORY_NO_PRIME=1` on the same command line.
 
-**Benchmark points on a practice line run.** After adding cases under `benchmark/cases/`, run
-`factory ci check-cases` and record organisers' baseline scores in
-`benchmark/org-baseline-scores.json`, then `factory score --cases … --baseline …`.
+**Benchmark points on a practice line run.** Add cases under `benchmark/cases/`, record organisers'
+baseline scores in `benchmark/org-baseline-scores.json` (via `factory ci baseline-cases` on new YAMLs),
+then run plain `factory score` — it discovers your added case files and uses that baseline file
+when `--cases` / `--baseline` are omitted.
 
 ## One round, start to finish
 

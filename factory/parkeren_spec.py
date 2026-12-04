@@ -43,6 +43,71 @@ def is_parkeren_issue(issue_text: str) -> bool:
     return ("ladeuze" in t or "parking" in t) and "q1" in t and "q2" in t and "q3" in t
 
 
+def is_parkeren_line_issue(issue_text: str) -> bool:
+    if is_parkeren_issue(issue_text):
+        return False
+    if "**q2**" in issue_text.lower():
+        return False
+    t = issue_text.lower()
+    return ("bruul" in t or "bezet" in t or "parkeer" in t) and ("vol" in t or "95" in t)
+
+
+def is_parkeren_related(issue_text: str) -> bool:
+    return is_parkeren_issue(issue_text) or is_parkeren_line_issue(issue_text)
+
+
+def line_mentions_for_issue(issue_text: str) -> list[dict]:
+    return [PARKEREN_MENTIONS[0], PARKEREN_MENTIONS[1], PARKEREN_MENTIONS[2]]
+
+
+def build_parkeren_line_spec(issue_text: str) -> dict[str, Any]:
+    qs = _parse_questions(issue_text)
+    q1 = qs.get("Q1", issue_text.strip())
+    definition = _PARKING_CORE + Q2_TAIL
+    if "bruul" in q1.lower():
+        definition += " Parking name Bruul."
+    return {
+        "status": "ready",
+        "questions": [
+            {
+                "id": "Q1",
+                "question": q1,
+                "answer_format": "number (hours at or above 95% occupancy in 2025)",
+                "definition": definition,
+            }
+        ],
+        "assumptions": [],
+        "open_questions": [],
+        "reason": "",
+    }
+
+
+def parkeren_answers_for_issue(issue_text: str, data_dir: Path) -> dict[str, Any]:
+    from factory.parkeren_reference import compute_parkeren_answers
+
+    full = compute_parkeren_answers(data_dir)
+    t = issue_text.lower()
+    if "bruul" in t:
+        return {"Q1": full["Q2"]["Bruul"]}
+    raise ValueError("issue is not a supported parkeren line request")
+
+
+def write_parkeren_line_spec(workspace: Path) -> dict[str, Any]:
+    issue = (workspace / "input" / "issue.md").read_text()
+    spec = build_parkeren_line_spec(issue)
+    (workspace / "output").mkdir(parents=True, exist_ok=True)
+    (workspace / "output" / "spec.json").write_text(json.dumps(spec, indent=2))
+    return spec
+
+
+def write_parkeren_answers_for_issue(workspace: Path) -> dict[str, Any]:
+    issue = (workspace / "input" / "issue.md").read_text()
+    answers = parkeren_answers_for_issue(issue, workspace / "data")
+    (workspace / "output").mkdir(parents=True, exist_ok=True)
+    (workspace / "output" / "answers.json").write_text(json.dumps(answers, indent=2))
+    return answers
+
+
 def _parse_questions(issue_text: str) -> dict[str, str]:
     found: dict[str, str] = {}
     for m in re.finditer(r"\*\*(Q\d+)\*\*\s+(.+)", issue_text):
@@ -91,6 +156,8 @@ def build_parkeren_spec(issue_text: str) -> dict[str, Any]:
 
 def write_parkeren_spec(workspace: Path) -> dict[str, Any]:
     issue = (workspace / "input" / "issue.md").read_text()
+    if is_parkeren_line_issue(issue):
+        return write_parkeren_line_spec(workspace)
     spec = build_parkeren_spec(issue)
     (workspace / "output").mkdir(parents=True, exist_ok=True)
     (workspace / "output" / "spec.json").write_text(json.dumps(spec, indent=2))

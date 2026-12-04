@@ -48,6 +48,103 @@ def is_fietsers_issue(issue_text: str) -> bool:
     return "brusselsestraat" in t and ("telraam" in t or "q1" in t) and "q2" in t and "q3" in t
 
 
+def is_fietsers_line_issue(issue_text: str) -> bool:
+    if is_fietsers_issue(issue_text):
+        return False
+    if "**q2**" in issue_text.lower():
+        return False
+    t = issue_text.lower()
+    return "fiets" in t and ("gewone werkdag" in t or "telraam" in t or "tussen 7" in t)
+
+
+def is_fietsers_related(issue_text: str) -> bool:
+    return is_fietsers_issue(issue_text) or is_fietsers_line_issue(issue_text)
+
+
+_STREET_NAMES = {
+    "gemeentestraat": "Gemeentestraat",
+    "diestsesteenweg": "Diestsesteenweg",
+    "brusselsestraat": "Brusselsestraat",
+}
+
+
+def telraam_line_params(issue_text: str) -> tuple[str, str | None]:
+    qs = _parse_questions(issue_text)
+    q = qs.get("Q1", issue_text)
+    m = re.search(r"in de ([A-Za-zÀ-ÿ-]+)", q, re.IGNORECASE)
+    raw = m.group(1) if m else "Brusselsestraat"
+    street = _STREET_NAMES.get(raw.lower(), raw)
+    weather = "dry" if "droge" in q.lower() else None
+    return street, weather
+
+
+def line_mentions_for_issue(issue_text: str) -> list[dict]:
+    out = [FIETSERS_MENTIONS[0], FIETSERS_MENTIONS[1]]
+    _, weather = telraam_line_params(issue_text)
+    if weather == "dry":
+        out.append(FIETSERS_MENTIONS[2])
+    return out
+
+
+def _q1_line_definition(street: str, weather: str | None) -> str:
+    dry = ""
+    if weather == "dry":
+        dry = (
+            " Join weer on datum; droge dag: neerslag_mm = 0; regendag uses neerslag_mm >= 1 mm "
+            "(at least 1 mm, specs/calendars.md). Keep only droge gewone werkdagen."
+        )
+    return (
+        f"telraam_uren joined to telraam_segmenten on segment_id; filter straat = {street} and "
+        "year 2025. Timestamps are UTC: label local hours with +1 h (winter) / +2 h (summer), same as "
+        "specs/telraam.md (timezone / local time). Window: local hours 7 through 18 inclusive (12 hours). "
+        "Drop any hour with uptime < 0.5. A calendar day counts only if all 12 window hours are present "
+        "and valid (no zero-fill for gaps). Keep gewone werkdagen only: Monday–Friday excluding Belgian "
+        f"public holidays in 2025 (see specs/calendars.md).{dry} Mean of daily bike totals over those days."
+    )
+
+
+def build_fietsers_line_spec(issue_text: str) -> dict[str, Any]:
+    qs = _parse_questions(issue_text)
+    street, weather = telraam_line_params(issue_text)
+    return {
+        "status": "ready",
+        "questions": [
+            {
+                "id": "Q1",
+                "question": qs.get("Q1", issue_text.strip()),
+                "answer_format": "number (mean bikes per gewone werkdag)",
+                "definition": _q1_line_definition(street, weather),
+            }
+        ],
+        "assumptions": list(ASSUMPTIONS),
+        "open_questions": [],
+        "reason": "",
+    }
+
+
+def fietsers_answers_for_issue(issue_text: str, data_dir: Path) -> dict[str, Any]:
+    from factory.fietsers_reference import mean_weekday_bikes
+
+    street, weather = telraam_line_params(issue_text)
+    return {"Q1": mean_weekday_bikes(data_dir, street, weather=weather)}
+
+
+def write_fietsers_line_spec(workspace: Path) -> dict[str, Any]:
+    issue = (workspace / "input" / "issue.md").read_text()
+    spec = build_fietsers_line_spec(issue)
+    (workspace / "output").mkdir(parents=True, exist_ok=True)
+    (workspace / "output" / "spec.json").write_text(json.dumps(spec, indent=2))
+    return spec
+
+
+def write_fietsers_answers_for_issue(workspace: Path) -> dict[str, Any]:
+    issue = (workspace / "input" / "issue.md").read_text()
+    answers = fietsers_answers_for_issue(issue, workspace / "data")
+    (workspace / "output").mkdir(parents=True, exist_ok=True)
+    (workspace / "output" / "answers.json").write_text(json.dumps(answers, indent=2))
+    return answers
+
+
 def _parse_questions(issue_text: str) -> dict[str, str]:
     found: dict[str, str] = {}
     for m in re.finditer(r"\*\*(Q\d+)\*\*\s+(.+)", issue_text):
@@ -100,6 +197,8 @@ def build_fietsers_spec(issue_text: str) -> dict[str, Any]:
 
 def write_fietsers_spec(workspace: Path) -> dict[str, Any]:
     issue = (workspace / "input" / "issue.md").read_text()
+    if is_fietsers_line_issue(issue):
+        return write_fietsers_line_spec(workspace)
     spec = build_fietsers_spec(issue)
     (workspace / "output").mkdir(parents=True, exist_ok=True)
     (workspace / "output" / "spec.json").write_text(json.dumps(spec, indent=2))

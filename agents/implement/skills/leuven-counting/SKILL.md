@@ -34,5 +34,13 @@ When the issue is meldingen + zwerfvuil + Q1–Q3:
 
 1. Call **`run_meldingen_reference()`**, then **`check_answers()`**. If OK, **stop**.
 
+## Meldingen line questions (single Q1)
+
+When the request is one resident meldingen question (zwerfvuil count or verlichting crew-days):
+
+1. Call **`run_meldingen_reference()`** — read `specs/citizen-reports.md` and `specs/calendars.md` first.
+2. Shape **`output/answers.json`** to match the issue template: scalar Q1 from `Q1.meldingen` (zwerfvuil)
+   or `Q3.dagen` (mean crew working days for verlichting). Q1 zwerfvuil is **not** deduplicated.
+
 Telraam **night** counts are separate from bikes/cars — do not treat an afternoon drop as fewer cyclists
 (specs/telraam.md). Never scale counts manually for uptime.

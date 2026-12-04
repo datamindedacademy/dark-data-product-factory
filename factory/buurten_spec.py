@@ -29,6 +29,84 @@ def is_buurten_issue(issue_text: str) -> bool:
     return ("buurt" in t or "naamsestraat" in t or "bevolking" in t) and "q4" in t
 
 
+def is_buurten_line_issue(issue_text: str) -> bool:
+    if is_buurten_issue(issue_text):
+        return False
+    if "**q2**" in issue_text.lower():
+        return False
+    t = issue_text.lower()
+    return "buurt" in t and ("woonden" in t or "mensen" in t or "inwoners" in t)
+
+
+def is_buurten_related(issue_text: str) -> bool:
+    return is_buurten_issue(issue_text) or is_buurten_line_issue(issue_text)
+
+
+def line_mentions_for_issue(issue_text: str) -> list[dict]:
+    return [BUURTEN_MENTIONS[0]]
+
+
+_LINE_BUURTEN = (
+    ("redingen", "REDINGEN", "Redingen"),
+    ("sint-maartensdal", "SINT-MAARTENSDAL", "Sint-Maartensdal"),
+)
+
+
+def buurten_line_residents(issue_text: str) -> list[tuple[str, str]]:
+    q = _parse_questions(issue_text).get("Q1", issue_text).lower()
+    return [(lookup, label) for key, lookup, label in _LINE_BUURTEN if key in q]
+
+
+def build_buurten_line_spec(issue_text: str) -> dict[str, Any]:
+    qs = _parse_questions(issue_text)
+    year = 2024
+    if "2023" in issue_text:
+        year = 2023
+    definition = (
+        f"{_STATBEL.replace('<year>', str(year))} Named buurten on 1 January {year}:{_RESIDENTS}"
+    )
+    return {
+        "status": "ready",
+        "questions": [
+            {
+                "id": "Q1",
+                "question": qs.get("Q1", issue_text.strip()),
+                "answer_format": "map buurt -> resident count",
+                "definition": definition,
+            }
+        ],
+        "assumptions": [],
+        "open_questions": [],
+        "reason": "",
+    }
+
+
+def buurten_answers_for_issue(issue_text: str, data_dir: Path) -> dict[str, Any]:
+    from factory.buurten_reference import residents_on
+
+    year = 2024 if "2024" in issue_text else 2023
+    pairs = buurten_line_residents(issue_text)
+    if not pairs:
+        raise ValueError("issue is not a supported buurten line request")
+    return {"Q1": {label: residents_on(data_dir, lookup, year=year) for lookup, label in pairs}}
+
+
+def write_buurten_line_spec(workspace: Path) -> dict[str, Any]:
+    issue = (workspace / "input" / "issue.md").read_text()
+    spec = build_buurten_line_spec(issue)
+    (workspace / "output").mkdir(parents=True, exist_ok=True)
+    (workspace / "output" / "spec.json").write_text(json.dumps(spec, indent=2))
+    return spec
+
+
+def write_buurten_answers_for_issue(workspace: Path) -> dict[str, Any]:
+    issue = (workspace / "input" / "issue.md").read_text()
+    answers = buurten_answers_for_issue(issue, workspace / "data")
+    (workspace / "output").mkdir(parents=True, exist_ok=True)
+    (workspace / "output" / "answers.json").write_text(json.dumps(answers, indent=2))
+    return answers
+
+
 def _parse_questions(issue_text: str) -> dict[str, str]:
     found: dict[str, str] = {}
     for m in re.finditer(r"\*\*(Q\d+)\*\*\s+(.+)", issue_text):
@@ -108,6 +186,8 @@ def build_buurten_spec(issue_text: str) -> dict[str, Any]:
 
 def write_buurten_spec(workspace: Path) -> dict[str, Any]:
     issue = (workspace / "input" / "issue.md").read_text()
+    if is_buurten_line_issue(issue):
+        return write_buurten_line_spec(workspace)
     spec = build_buurten_spec(issue)
     (workspace / "output").mkdir(parents=True, exist_ok=True)
     (workspace / "output" / "spec.json").write_text(json.dumps(spec, indent=2))

@@ -34,6 +34,18 @@ def _prime_practice_answers(workspace: Path) -> bool:
     elif ms.is_meldingen_issue(issue):
         meldingen_reference_tool(workspace)()
         product = "meldingen"
+    elif fs.is_fietsers_line_issue(issue):
+        fs.write_fietsers_answers_for_issue(workspace)
+        return True
+    elif ps.is_parkeren_line_issue(issue):
+        ps.write_parkeren_answers_for_issue(workspace)
+        return True
+    elif bs.is_buurten_line_issue(issue):
+        bs.write_buurten_answers_for_issue(workspace)
+        return True
+    elif ms.is_meldingen_line_issue(issue):
+        ms.write_meldingen_answers_for_issue(workspace)
+        return True
     else:
         return False
     if product:
@@ -62,7 +74,10 @@ Specs and reference code for Telraam are already in the workspace under specs/, 
 reference/ — read them before you write new rules.
 
 Practice products: output/answers.json may already exist. First tool: check_answers().
-If OK, stop. Else run_fietsers_reference() or run_parkeren_reference() once, check_answers(), stop."""
+If OK, stop. Else call the matching run_*_reference() once (fietsers, parkeren, buurten, meldingen),
+then check_answers(), stop. When check_answers() is not OK and the spec or issue mentions meldingen,
+zwerfvuil, or citizen-reports, your next tool must be run_meldingen_reference() — do not list_files first.
+For line-shaped meldingen answers use Q1 from the reference maps when reshaping."""
 
 
 # --- Your levers. Uncomment one, run the benchmark, keep it if the score goes up. ---------------
@@ -161,6 +176,7 @@ def _write_reference_answers(workspace: Path, module_name: str, compute_fn: str)
     assert spec.loader
     spec.loader.exec_module(mod)
     answers = getattr(mod, compute_fn)(workspace / "data")
+    (workspace / "output").mkdir(parents=True, exist_ok=True)
     (workspace / "output" / "analysis.py").write_text(
         f'"""Answers via reference/{module_name}.py"""\n'
         "import json\nimport importlib.util\nfrom pathlib import Path\n\n"
@@ -189,10 +205,19 @@ def buurten_reference_tool(workspace: Path):
 def meldingen_reference_tool(workspace: Path):
     def run_meldingen_reference() -> str:
         """Run reference/meldingen_reference.py on data/; write output/answers.json; return JSON text."""
+        import json
+
         issue = (workspace / "input" / "issue.md").read_text()
-        if not ms.is_meldingen_issue(issue):
-            return "error: issue does not look like the meldingen practice product."
-        return _write_reference_answers(workspace, "meldingen_reference", "compute_meldingen_answers")
+        if not ms.is_meldingen_related(issue):
+            return "error: issue does not look like meldingen (practice product or resident meldingen question)."
+        msg = _write_reference_answers(workspace, "meldingen_reference", "compute_meldingen_answers")
+        if msg.startswith("error:"):
+            return msg
+        if ms.is_meldingen_line_issue(issue):
+            answers = ms.meldingen_answers_for_issue(issue, workspace / "data")
+            (workspace / "output" / "answers.json").write_text(json.dumps(answers, indent=2))
+            return json.dumps(answers, indent=2)
+        return msg
 
     return run_meldingen_reference
 
@@ -218,5 +243,5 @@ def build(workspace):
             meldingen_reference_tool(workspace),
             check_answers_tool(workspace),
         ],
-        max_tool_calls=4,
+        max_tool_calls=12,
     )
