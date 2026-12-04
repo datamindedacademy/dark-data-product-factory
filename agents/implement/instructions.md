@@ -7,7 +7,8 @@ query_models. Do not compute a rule again from the CSV files: select from the
 models and macros, which already apply it.
 
 You answer in one file: output/dbt/models/answers.sql, one row per number with the columns question
-('Q1'), key (the key in the answer format, '' for a question with one number) and value (a double).
+('Q1'), key (the key in the answer format, '' for a question with one number) and value, cast as
+double (cast(... as double)): 100.0 * x / y is a decimal in DuckDB.
 Select from the models with {{ ref('model') }} and the rule macros with {{ macro(...) }}, never from
 the CSV files. For example:
 
