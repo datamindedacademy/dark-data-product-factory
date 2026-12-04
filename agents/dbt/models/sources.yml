@@ -1,0 +1,47 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      The City of Leuven's CSV files, one per table, in data/ of the workspace. Paths are relative to
+      the workspace folder, where dbt runs. Only the staging models read these.
+    tables:
+      - name: telraam_uren
+        description: Hourly counts per Telraam counter. date is UTC without the Z.
+        meta: {external_location: "read_csv('data/telraam_uren.csv', header = true)"}
+      - name: telraam_segmenten
+        description: The street and deelgemeente of each Telraam counter.
+        meta: {external_location: "read_csv('data/telraam_segmenten.csv', header = true)"}
+      - name: weer
+        description: Daily rain and mean temperature in Leuven (Open-Meteo), local dates.
+        meta: {external_location: "read_csv('data/weer.csv', header = true)"}
+      - name: bevolking_2022
+        description: Statbel residents per statistical sector on 1 January 2022. Pipe separated, area in hm² with a decimal comma.
+        meta: {external_location: "read_csv('data/bevolking_2022.csv', header = true, delim = '|', decimal_separator = ',')"}
+      - name: bevolking_2023
+        description: Statbel residents per statistical sector on 1 January 2023.
+        meta: {external_location: "read_csv('data/bevolking_2023.csv', header = true, delim = '|', decimal_separator = ',')"}
+      - name: bevolking_2024
+        description: Statbel residents per statistical sector on 1 January 2024.
+        meta: {external_location: "read_csv('data/bevolking_2024.csv', header = true, delim = '|', decimal_separator = ',')"}
+      - name: koten
+        description: Registered student rooms (kamer) and studios per sector, with the year registered and the year stopped.
+        meta: {external_location: "read_csv('data/koten.csv', header = true)"}
+      - name: meldingen
+        description: Reports to the city (litter, potholes, ...), 2024 and 2025, with the channel they came in through.
+        meta: {external_location: "read_csv('data/meldingen.csv', header = true)"}
+      - name: parkings
+        description: The city's parkings with today's capacity.
+        meta: {external_location: "read_csv('data/parkings.csv', header = true)"}
+      - name: parking_capaciteit
+        description: The capacity of each parking from a date on (geldig_vanaf).
+        meta: {external_location: "read_csv('data/parking_capaciteit.csv', header = true)"}
+      - name: parking_bezetting
+        description: Free places per parking per hour in 2025. tijdstip is UTC without the Z.
+        meta: {external_location: "read_csv('data/parking_bezetting.csv', header = true)"}
+      - name: auto_huishoudens_2022
+        description: Households and cars per statistical sector in 2022 (sector codes until 2024). Pipe separated.
+        meta: {external_location: "read_csv('data/auto_huishoudens_2022.csv', header = true, delim = '|')"}
+      - name: auto_huishoudens_2025
+        description: Households and cars per statistical sector in 2025 (the new 2025 sector codes). Semicolon separated.
+        meta: {external_location: "read_csv('data/auto_huishoudens_2025.csv', header = true, delim = ';')"}

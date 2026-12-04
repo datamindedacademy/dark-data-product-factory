@@ -1,0 +1,32 @@
+# The City of Leuven's data product: the city's rules as tested models.
+# Run from the workspace folder (the one with data/), as the organisers do:
+#   dbt build --project-dir output/dbt --profiles-dir output/dbt
+name: leuven
+version: "1.0.0"
+config-version: 2
+profile: leuven
+
+model-paths: [models]
+seed-paths: [seeds]
+macro-paths: [macros]
+test-paths: [tests]
+clean-targets: [target]
+
+vars:
+  # The calendar in dim_date. Wide enough for every date in the data (2024-2025) and for solve times
+  # that run into the next year. The holidays seed must cover the same years.
+  calendar_start: "2023-01-01"
+  calendar_end: "2026-12-31"
+
+models:
+  leuven:
+    # Tables, not views: a view keeps the relative path to data/, a table does not need it later.
+    +materialized: table
+
+seeds:
+  leuven:
+    holidays:
+      +column_types:
+        holiday_date: date
+        holiday_name: varchar
+        scope: varchar
