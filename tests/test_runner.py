@@ -76,7 +76,9 @@ def test_base_agent_with_a_skill(monkeypatch, tmp_path):
     skill.mkdir(parents=True)
     (skill / "SKILL.md").write_text("---\nname: leuven\ndescription: The city rules\n---\n\nA day counts at uptime 0.5.\n")
     agent = base_agent(tmp_path, "You are an analyst.", skills=[skill], effort="low")
-    assert agent.skills is not None and agent.model.id == "anthropic/claude-haiku-5.5"
+    from factory import llm
+
+    assert agent.skills is not None and agent.model.id == llm.MODEL
 
 
 def test_another_model_is_refused(monkeypatch, tmp_path):
@@ -92,4 +94,6 @@ def test_another_model_is_refused(monkeypatch, tmp_path):
     ws, run = tmp_path / "ws", tmp_path / "run"
     ws.mkdir(); run.mkdir()
     summary = runner.run_agent_sync(agent_dir, ws, run, {}, {})
-    assert "every agent runs on anthropic/claude-haiku-5.5" in (summary.get("error") or "")
+    from factory import llm
+
+    assert f"every agent runs on {llm.MODEL}" in (summary.get("error") or "")

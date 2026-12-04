@@ -1,24 +1,24 @@
 {
   "Q1": {
-    "fietsers": 6492.0,
-    "autos": 1063.0
+    "fietsers": 6492.488273092367,
+    "autos": 1063.4950200803214
   },
   "Q2": {
-    "Broekstraat": 0.5634,
-    "Brusselsestraat": 0.8102,
-    "Constantin Meunierstraat": 0.7708,
-    "Diestsesteenweg": 0.1008,
-    "Emile Mathieustraat": 0.8399,
-    "Eénmeilaan": 0.0663,
-    "Gemeentestraat": 0.1717,
-    "Leopold Decouxlaan": 0.249,
-    "Locomotievenstraat": 0.8982,
-    "Riddersstraat": 0.7029,
-    "Stadionlaan": 0.2125,
-    "Tiensevest": 0.1227
+    "Brusselsestraat": 0.8102301302918251,
+    "Locomotievenstraat": 0.8981706773811957,
+    "Stadionlaan": 0.21254512233996387,
+    "Riddersstraat": 0.7029390663584053,
+    "E\u00e9nmeilaan": 0.06631746364867443,
+    "Gemeentestraat": 0.1716933367127464,
+    "Leopold Decouxlaan": 0.2490331316901761,
+    "Broekstraat": 0.5633903449989794,
+    "Constantin Meunierstraat": 0.7708090460567038,
+    "Emile Mathieustraat": 0.8399230507223685,
+    "Diestsesteenweg": 0.10076554717230132,
+    "Tiensevest": 0.12266033099697538
   },
   "Q3": {
-    "droog": 6737.0,
-    "regen": 5791.0
+    "droog": 6737.423559322035,
+    "regen": 5791.155797101449
   }
 }

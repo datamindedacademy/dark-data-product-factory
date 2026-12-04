@@ -1,0 +1,8 @@
+id: line-03-diestsesteenweg
+stage: line
+question: Hoeveel fietsers passeren er gemiddeld op een gewone werkdag in 2025 tussen 7 en 19 uur in de Diestsesteenweg?
+answer: Mean daily bike count with Telraam rules (uptime, complete 12-hour days, working days, no zero-fill); UTC +1 h local labels.
+tags: [telraam]
+grading:
+  type: number
+  value: 1069.4606827309235

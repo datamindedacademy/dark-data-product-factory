@@ -1,0 +1,158 @@
+Here is the full transcript of the video:
+
+On a Monday, a shop owner on the boulevard sent me an angry email: "I looked up last Saturday on your website. It says the parking lot was half empty at 3. I was there. The sign on the ring road said full. My customers drove home. Which one of you is lying?"
+
+Both were ours. I look after the parking data at the mobility department. Every parking sends us a number every hour. So I sat down with that feed and I found three mistakes. All hours:
+1.	The feed runs on UTC and it doesn't say so. The number we showed for 3:00 was measured at 4:00 in winter and at 5:00 in summer when the shoppers were already leaving. We had shown him the wrong hour.
+2.	The feed gives the free places, not the cars inside. So occupancy is one minus free places over capacity, and it has to be the capacity of that day. The lot lost two floors to works for a few months. The capacity history has that; the parking system only shows today's capacity. We had counted floors that were closed.
+3.	Full is not 100%. Full is 95% or more, like the sign. At that point, people start driving around.
+A month later, the lot looked full all night on a Tuesday. I almost believed it, but the sensor was stuck. If the number doesn't change for more than six hours in a row, the feed is dead. Drop every hour of that stretch, not just the end of it.
+
+I wrote back to the shop owner. He was right, the sign was right, and our website was wrong three times.
+
+Here is the transcript from the video:
+
+Last year, our litter figures looked great. More reports than ever, solved faster than ever. I had the slide ready for the city council. Then a colleague asked, "Who is reporting all that litter?" I looked. A big pile of it came in through one channel called Vplug. That's our own neighborhood crew. They log their own rounds, too. A sweeper cleans the street and writes it down. Our best reporter was on our own payroll. So Vplug is the city's own work. It's not a resident report.
+
+Then the lamps. A lamp goes out in a street. By the next evening, five neighbors have reported it. That's one problem, not five. Same category, same neighborhood. And at most 3 days after an earlier report by a resident, it's the same problem. And only the first report counts. And a neighborhood is a statistical sector like Statbel's concept. Not a district, not a postcode.
+
+The last one cost me a phone call from the crew chief. A lamp reported on Wednesday the 9th of July, fixed on Tuesday the 15th. My dashboard said 4 days. He said three. "We don't work on the 11th." He was right. The 11th of July is the Flemish holiday. It's not a public holiday, but our crews are off.
+
+So, when we say how fast we solve something, we count working days as always. Monday to Friday, no public holidays. And for the crews, not the 11th of July either. The day the report came in doesn't count. So, Thursday is one. Friday the 11th, nothing. Monday is two. And Tuesday, the day it was solved, is three. The reports people send us are mine, too. My slide for the council got a lot less impressive, but it was true.
+
+Here is the full transcript of the video:
+
+Every year we make a list for the mayor: the fastest growing neighborhoods in Leuven. Two years ago, number one had grown by 300%. The mayor wanted to go and visit. So I looked it up: two people lived there. Then a family of six moved in. Two became eight, plus 300%. The mayor did not visit.
+
+Since then, the neighborhood monitor only shows neighborhoods with at least 500 residents. And when you compare years, that's 500 in the first year. A neighborhood for us is a statistical sector like Statbel counts it—not a district, not a postcode.
+
+Number two on that list was worse: a sector whose code ends in four Zs. I asked a colleague where that is: nowhere. Nobody lives there. Those are people Statbel couldn't place. It's not a neighborhood, so keep it out of rankings. But those people do live in Leuven, so they count for the whole city.
+
+And then the word "residents". When we say residents, we mean everyone who lives here. That's the Statbel figure plus the students in rooms the way Sara counts them. For the city, for a neighborhood, for a growth figure, always our latest population is the latest Statbel year, the 1st of January 2024.
+
+One more thing broke the list. In 2025, Statbel redrew our sectors with new codes and new names. So, the car file of 2025 doesn't join to the older ones. Compare those years for the whole city only.
+
+"Residents" and "neighborhoods" are my terms, so this one was on me. The mayor still gets the list—it's shorter now, and number one has more than eight people.
+Here is the complete transcript from the video:
+
+Last spring, we published how many people cycle to work in Leuven. I was quite proud of it.
+
+The next morning at 8:00, my phone rings. A man from Kessel-Lo. He says, "So, Kessel-Lo doesn't count?"
+
+I looked, he was right. We had counted inside the ring only, but Leuven is the whole municipality. Heverlee, Kessel-Lo, Wilsele, and Wijgmaal are Leuven, too.
+
+That was try one.
+
+Try two: We did it again for a normal working day. A colleague looked at it and said, "Bram, Easter Monday is in your average. On a public holiday, the city looks like a Sunday. So, a working day is Monday to Friday, but not a public holiday."
+
+For 2025, those are—and I'll say them once—New Year's Day, Easter Monday (21st April), the 1st of May, Ascension (29th May), Whit Monday (9th June), the 21st of July, the 15th of August, the 1st and the 11th of November, and Christmas Day.
+
+Try three. He wanted to know if rain makes a difference. So we compared dry days and rainy days, and we called a day with a few drops rainy. The Weather Institute doesn't. A rainy day has at least 1 millimeter. A dry day has zero. A day in between is neither.
+
+So in the end, we sent him three numbers with footnotes. He called back. I asked one question: "Which one is it?"
+
+Now we give one number. If you're not sure, pick the one that matches what the person asked and say what you counted.
+
+I'm the city's data officer. Residents send us their questions; my team answers them. And what a question means is mine.
+
+The man from Kessel-Lo still calls. Now I pick up.
+
+Sources:
+●	1 Bram Wouters - Kessel-Lo called.mp4
+
+
+Here is the full transcript of the video:
+
+Two years ago, a city counselor asked me why the bins in the Van Evenstraat are always full. "Hardly anyone lives there," she said, "Look at the numbers." And on paper, she had a point. The neighborhood is called Van Even after the street. Statbel gives it 657 residents. For the middle of Leuven, that's almost empty. I checked twice, so I took her there. A Tuesday, 11:00 at night: every window lit, music, the smell of pasta, bikes chained to every railing.
+
+She looked up and said, "Okay, who are all these people?"
+
+Students. I keep the city's register of student housing, so I know where they are. A student in a room keeps their domicile at their parents' place in Limburg or West Flanders. So Statbel doesn't count them, but they live here all week. They fill the bins, they take the bus, they walk home at 3:00 in the morning.
+
+She pointed at a new block on the corner: "And those?"
+
+Those are studios. Studio tenants mostly register here, so Statbel already has them. Don't add studios; add them, and you count them twice.
+
+The next morning, I did the sum for her. For everyone who lives here, take the Statbel figure and add one resident per room. Statbel says 657. My register has 1,129 rooms. Together, that's 1,786. More students than residents on paper—almost three times the official number.
+
+She had one more question: "Which rooms? Some of those closed years ago."
+
+Fair. A room counts on the 1st of January of a year when it was registered before that year and it hasn't stopped yet. "Not stopped" means no stop year, or a stop year that's that year or later. Take the 1st of January 2024: registered in 2019, never stopped—counts. Stopped in 2024—still counts; it was there on the 1st of January. Stopped in 2023—gone. Registered in 2024—not yet.
+
+The street got its extra bin round, by the way.
+
+
+Here is a cleaned-up transcript of the video:
+"My neighbor Marie wants our street closed to cars at school time."
+"One evening she stood at my door with a spreadsheet—a whole year of her Telraam counter printed in color."
+"She said, 'Chen, check it before I go to the city.'"
+"A Telraam is a small counter in your window. It counts bikes, cars, and people walking past every hour."
+"I have one and I help the neighbors with theirs."
+"So, I made coffee and we went through it."
+"Page one: Her morning rush hour started at 6:00. I said, 'Marie, nobody in this street is awake at 6:00. The counter's times are UTC. Add one hour in winter, two in summer.'"
+"Page two: Twice as many bikes as I'd expect. She had scaled the counts up for the hours the camera was down. Clever, but Telraam already does that—never scale again. And an hour with an uptime below 1/2, throw it away."
+"Page three: In winter, her bikes dropped at 5:00 in the afternoon. She thought people stop cycling when it's cold. No, in the dark, the camera can't tell a bike from a car. That traffic goes in the night column, not in bikes or cars."
+"Last page: On days her counter missed an hour, she had written a zero for that hour and kept the day. But then that day has 11 hours of traffic and the others have 12. It looks like a quiet day and it pulls her average down. So for a window like 7 to 7, a day only counts when every hour counts; a day with a gap is left out."
+"She did the whole thing again: fewer colors, better numbers. And this time I found nothing left to correct."
+
+V2
+
+Capstone interview scripts
+Dec 3, 2026 · @Irina
+Word-for-word scripts of the six videos in the Capstone interviews folder, one section per video and one paragraph per beat.
+Narration was checked against each video's auto-captions and a separate transcript. Names were checked against the slides. [?] marks a word the audio leaves unclear.
+1. Kessel-Lo called
+Bram Wouters, City Data Officer. Length 2:01.
+Last spring we published how many people cycle to work in Leuven. I was quite proud of it. The next morning at eight, my phone rings. A man from Kessel-Lo. He says: "So Kessel-Lo doesn't count?" I looked. He was right. We had counted inside the ring only, but Leuven is the whole municipality.
+Heverlee, Kessel-Lo, Wilsele and Wijgmaal are Leuven too. That was try one.
+Try two. We did it again for a normal working day. A colleague looked at it and said: "Bram, Easter Monday is in your average. On a public holiday, the city looks like a Sunday. So a working day is Monday to Friday, but not a public holiday."
+For 2025, those are, and I'll say them once: New Year's Day; Easter Monday, 21st April; the 1st of May; Ascension, 29th May; Whit Monday, 9th June; the 21st of July; the 15th of August; the 1st and the 11th of November; and Christmas Day.
+Try three. He wanted to know if rain makes a difference. So we compared dry days and rainy days, and we called a day with a few drops rainy. The weather institute doesn't. A rainy day has at least 1 millimetre. A dry day has zero. A day in between is neither.
+So in the end we sent him three numbers with footnotes. He called back: "I asked one question. Which one is it?" Now we give one number. If you're not sure, pick the one that matches what the person asked, and say what you counted.
+I'm the city's data officer. Residents send us their questions. My team answers them. And what a question means is mine. The man from Kessel-Lo still calls. Now I pick up.
+2. The neighbourhood that grew 300 percent
+Bram Wouters, City Data Officer. Length 1:52.
+Every year we make a list for the mayor: the fastest-growing neighbourhoods in Leuven. Two years ago, number one had grown by 300%. The mayor wanted to go and visit. So I looked it up. Two people lived there. Then a family of six moved in. Two became eight. Plus 300%. The mayor did not visit.
+Since then, the neighbourhood monitor only shows neighbourhoods with at least 500 residents. And when you compare years, that's 500 in the first year.
+A neighbourhood for us is a statistical sector, like Statbel counts it. Not a district, not a postcode.
+Number two on that list was worse. A sector whose code ends in four Zs. I asked a colleague where that is. Nowhere. Nobody lives there. Those are people Statbel couldn't place. It's not a neighbourhood, so keep it out of rankings. But those people do live in Leuven, so they count for the whole city.
+And then the word "residents". When we say residents, we mean everyone who lives here. That's the Statbel figure plus the students in rooms, the way Sara counts them. For the city, for a neighbourhood, for a growth figure: always. Our latest population is the latest Statbel year, the 1st of January 2024.
+One more thing broke the list. In 2025, Statbel redrew our sectors with new codes and new names. So the car [?] file of 2025 doesn't join to the older ones. Compare those years for the whole city only.
+"Residents" and "neighbourhoods" are my terms. So this one was on me. The mayor still gets the list. It's shorter now. And number one has more than eight people.
+3. The sweeper who reported himself
+Bram Wouters, City Data Officer. Length 2:01.
+Last year, our litter figures looked great. More reports than ever, solved faster than ever. I had the slide ready for the city council. Then a colleague asked: "Who is reporting all that litter?"
+I looked. A big pile of it came in through one channel, called wijkploeg. That's our own neighbourhood crew. They log their own rounds, too. A sweeper cleans the street and writes it down. Our best reporter was on our own payroll. So wijkploeg is the city's own work. It's not a resident's report.
+Then the lamps. A lamp goes out in a street. By the next evening, five neighbours have reported it. That's one problem, not five.
+Same category, same neighbourhood. And at most 3 days after an earlier report by a resident, it's the same problem. And only the first report counts. And a neighbourhood is a statistical sector, like Statbel counts it. Not a district, not a postcode.
+The last one cost me a phone call from the crew chief. A lamp reported on Wednesday the 9th of July, fixed on Tuesday the 15th. My dashboard said 4 days. He said three: "We don't work on the 11th." He was right. The 11th of July is the Flemish holiday. It's not a public holiday, but our crews are off.
+So when we say how fast we solve something, we count working days, as always: Monday to Friday, no public holidays. And for the crews, not the 11th of July either. The day the report came in doesn't count. So Thursday is one. Friday the 11th, nothing. Monday is two. And Tuesday, the day it was solved, is three.
+The reports people send us are mine, too. My slide for the council got a lot less impressive, but it was true.
+4. The sign said full
+Ilse Maes, Mobility (Parking). Length 1:33.
+On a Monday, a shop owner on the [unclear street name, sounds like "Bul"] sent me an angry email: "I looked up last Saturday on your website. It says Parking Ladeuze was half empty at three. I was there. The sign on the ring road said full. My customers drove home. Which one of you is lying?"
+Both were ours. I look after the parking data at the mobility department. Every parking sends us a number every hour. So I sat down with that feed, and I found three mistakes. All ours.
+One. The feed runs on UTC, and it doesn't say so. The number we showed for three o'clock was measured at four in winter and at five in summer, when the shoppers were already leaving. We had shown him the wrong hour.
+Two. The feed gives the free places, not the cars inside. So occupancy is one minus free places over capacity, and it has to be the capacity of that day. Ladeuze lost two floors to works for a few months. The capacity history has that. The parkings table only shows today's capacity. We had counted floors that were closed.
+Three. Full is not 100%. Full is 95% or more, like the sign. At that point, people start driving around.
+A month later, Ladeuze looked full all night on a Tuesday. I almost believed it, but the sensor was stuck. If the number doesn't change for more than six hours in a row, the feed is dead. Drop every hour of that stretch, not just the end of it.
+I wrote back to the shop owner. He was right. The sign was right, and our website was wrong three times.
+5. The street with too few people
+Sara Janssens, Housing (Student Rooms). Length 2:36.
+Two years ago, a city councillor asked me why the bins in the Van Evenstraat are always full. "Hardly anyone lives there," she said. "Look at the numbers." And on paper, she had a point. The neighbourhood is called Van Even, after the street. Statbel gives it 657 residents. For the middle of Leuven, that's almost empty. I checked twice, so I took her there.
+A Tuesday, 11 at night. Every window lit, music, the smell of pasta, bikes chained to every railing. She looked up and said: "Okay, who are all these people?"
+Students. I keep the city's register of student housing, so I know where they are. A student in a room keeps their domicile at their parents' place, in Limburg [?] in West Flanders. So Statbel doesn't count them, but they live here all week. They fill the bins, they take the bus, they walk home at three in the morning.
+She pointed at a new block on the corner: "And those?" Those are studios. Studio tenants mostly register here, so Statbel already has them. Don't add studios. Add them and you count them twice.
+The next morning I did the sum for her. For everyone who lives here, take the Statbel figure and add one resident per room. Statbel says 657. My register has 1,129 rooms. Together, that's 1,786. More students than residents on paper. Almost three times the official number.
+She had one more question: "Which rooms? Some of those closed years ago." Fair. A room counts on the 1st of January of a year when it was registered before that year, and it hasn't stopped yet. Not stopped means no stop year, or a stop year that's that year or later.
+Take the 1st of January 2024. Registered in 2019, never stopped: counts. Stopped in 2024: still counts. It was there on the 1st of January. Stopped in 2023: gone. Registered in 2024: not yet.
+The street got its extra bin round, by the way.
+6. Marie's spreadsheet
+Koen De Smet, Telraam Volunteer. Length 2:16.
+My neighbour Marie wants our street closed to cars at school time. One evening she stood at my door with a spreadsheet. A whole year of her Telraam counter, printed in colour. She said: "Koen, check it before I go to the city."
+A Telraam is a small counter in your window. It counts bikes, cars and people walking past, every hour. I have one, and I help the neighbours with theirs. So I made coffee, and we went through it.
+Page one. Her morning rush hour started at six. I said: "Marie, nobody in this street is awake at six. The counter's times are UTC. Add one hour in winter, two in summer."
+Page two. Twice as many bikes as I'd expect. She had scaled the counts up for the hours the camera was down. Clever. But Telraam already does that. Never scale again. And an hour with an uptime below one half: throw it away.
+Page three. In winter, her bikes dropped at five in the afternoon. She thought people stop cycling when it's cold. No: in the dark, the camera can't tell a bike from a car. That traffic goes in the night column, not in bikes or cars.
+Last page. On days her counter missed an hour, she had written a zero for that hour and kept the day. But then that day has 11 hours of traffic, and the others have 12. It looks like a quiet day, and it pulls her average down. So for a window like 7 to 7, a day only counts when every hour counts. A day with a gap is left out.
+She did the whole thing again. Fewer colours, better numbers. And this time I found nothing left to correct.

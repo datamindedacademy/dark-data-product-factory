@@ -1,0 +1,8 @@
+id: line-04-bruul-vol
+stage: line
+question: Hoeveel uren stond de Bruul vol (minstens 95% bezet) in 2025?
+answer: Parking occupancy from free places and capacity valid that day; UTC +1 h local; drop frozen 6-hour feeds; vol at 0.95.
+tags: [parking]
+grading:
+  type: number
+  value: 44

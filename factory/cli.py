@@ -41,8 +41,12 @@ def line(issue: Path, swaps: tuple[str, ...], max_rework: int | None) -> None:
 @click.argument("run_dir", type=click.Path(exists=True, path_type=Path), required=False)
 @click.option("--answers", "right", type=click.Path(exists=True, path_type=Path), default=None,
               help="The right answers (default: the practice request's answers.json, found from the issue)")
-def score(run_dir: Path | None, right: Path | None) -> None:
-    """Score a line run, the way the final does (without the benchmark points). Default: the latest."""
+@click.option("--cases", type=click.Path(exists=True, path_type=Path), default=None,
+              help="JSON from factory ci check-cases (enables benchmark points)")
+@click.option("--baseline", type=click.Path(exists=True, path_type=Path), default=None,
+              help="JSON from factory ci baseline-cases")
+def score(run_dir: Path | None, right: Path | None, cases: Path | None, baseline: Path | None) -> None:
+    """Score a line run like the final. Benchmark points use team cases when --cases is omitted."""
     from factory import competition
 
     if not run_dir:
@@ -68,7 +72,8 @@ def score(run_dir: Path | None, right: Path | None) -> None:
     duration = (run_dir / "line_summary.json").stat().st_mtime - started
     built = competition.rebuild(run_dir / "workspace" / competition.DBT, run_dir / "rebuilt")  # as the final does
     console.print(f"[dim]dbt project: {built}[/]")
-    s = competition.score(sub, right, duration_s=duration, rebuilt=run_dir / "rebuilt")
+    c, b = competition.benchmark_grade_inputs(cases, baseline)
+    s = competition.score(sub, right, duration_s=duration, cases=c, baseline=b, rebuilt=run_dir / "rebuilt")
     console.print(competition.score_markdown(run_dir.name, s), markup=False)
 
 

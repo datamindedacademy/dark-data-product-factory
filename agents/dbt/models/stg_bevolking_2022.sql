@@ -1,0 +1,1 @@
+select * from read_csv('data/bevolking_2022.csv', delim = '|', header = true)

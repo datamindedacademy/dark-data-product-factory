@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./slides/**)",
+      "Read(./oneshot/**)",
+      "Read(~/.cache/agentic-sdlc/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\""
+          }
+        ]
+      }
+    ]
+  }
+}

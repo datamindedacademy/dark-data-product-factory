@@ -1,0 +1,11 @@
+id: intake-06-meldingen
+stage: intake
+description: Spec cites wijkploeg exclusion, dedup, and crew working days.
+input:
+  issue: products/meldingen/issue.md
+expected:
+  status: ready
+  mentions:
+    - {id: wijkploeg, any: [wijkploeg, exclude, not crew]}
+    - {id: dedup, any: [3 day, 3 days, dedup, first resident, same problem]}
+    - {id: crew_days, any: [crew working, 11 july, 11 juli, resolution]}

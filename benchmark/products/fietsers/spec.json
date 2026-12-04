@@ -5,22 +5,25 @@
       "id": "Q1",
       "question": "Hoeveel fietsers en hoeveel auto's passeren er op een gewone werkdag in 2025 tussen 7 en 19 uur in de Brusselsestraat?",
       "answer_format": "map fietsers/autos -> count per day",
-      "definition": "From telraam_uren (one row per counter segment per hour) and telraam_segmenten (the street of each segment). Street Brusselsestraat, bike and car. An ordinary working day of 2025, from 7 to 19 h: per day the sum over those hours, then the mean over the days."
+      "definition": "telraam_uren joined to telraam_segmenten on segment_id; filter straat = Brusselsestraat and year 2025. Timestamps are UTC: label local hours with +1 h (winter) / +2 h (summer), same as specs/telraam.md. Window: local hours 7 through 18 inclusive (12 hours). Drop any hour with uptime < 0.5. A calendar day counts only if all 12 window hours are present and valid (no zero-fill for gaps). Keep gewone werkdagen only: Monday–Friday excluding Belgian public holidays in 2025 (see specs/calendars.md). Mean of daily bike and car totals over those days."
     },
     {
       "id": "Q2",
       "question": "Welk deel van het verkeer (fietsen, auto's en vrachtwagens samen) was fiets in 2025, per getelde straat?",
       "answer_format": "map street -> share (0..1)",
-      "definition": "From telraam_uren (one row per counter segment per hour) and telraam_segmenten (the street of each segment). All of 2025. Per street: the share of bike in bike + car + heavy."
+      "definition": "telraam_uren joined to telraam_segmenten; all rows in 2025. Per straat: sum bikes, cars, heavy where uptime >= 0.5; share = bikes / (bikes + cars + heavy). Use local hour labelling as in specs/telraam.md."
     },
     {
       "id": "Q3",
       "question": "Hoeveel fietsers passeren er op een gewone werkdag in 2025 tussen 7 en 19 uur in de Brusselsestraat, op een droge dag en op een regendag?",
       "answer_format": "map droog/regen -> bikes per day",
-      "definition": "From telraam_uren (one row per counter segment per hour) and telraam_segmenten (the street of each segment). As Q1, bikes only, split into dry days (droog) and rainy days (regen) with weer."
+      "definition": "Same daily bike totals as Q1 (Brusselsestraat, gewone werkdag, 07–18 h, Telraam validity). Join weer on datum. Droge dag: neerslag_mm = 0; regendag: neerslag_mm >= 1 mm (specs/calendars.md). Exclude in-between days (0 < rain < 1 mm). Mean bikes per day within each weather bucket."
     }
   ],
-  "assumptions": [],
+  "assumptions": [
+    "Hour window 'tussen 7 en 19 uur' means local hours 7–18 inclusive for Telraam hourly buckets.",
+    "Local hours for this benchmark: use reference/fietsers_reference.py (UTC timestamps + 1 h)."
+  ],
   "open_questions": [],
   "reason": ""
 }
