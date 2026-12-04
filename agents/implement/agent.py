@@ -1,6 +1,9 @@
 """Implement: answers the questions of the spec from the data."""
 
+import json
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 from factory.agent import base_agent
@@ -8,10 +11,12 @@ from factory.agent import base_agent
 HERE = Path(__file__).parent
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/answers.json.
-TASK = """Answer the questions in input/spec.json from the data in data/.
+TASK = """Answer the questions in input/spec.json with the city's dbt project in output/dbt.
 
-Write the code that computes the answers to output/analysis.py (Python with duckdb) or
-output/analysis.sql, run it, and write the answers to output/answers.json in the format the
+Write output/dbt/models/answers.sql: one row per number, with the columns question (Q1), key (the key
+in the answer format, '' for a question with one number) and value (the number, not rounded). Select
+from the core models with ref(), never from the CSV files. Then call build_answers: it builds the
+project, runs its tests, and writes output/answers.json from your answers model, in the format the
 request asks for (input/issue.md, section "Answers").
 
 If input/feedback.md exists, a reviewer sent your previous answers back: fix every finding."""
@@ -44,14 +49,50 @@ def with_dbt_project(workspace):
     return workspace
 
 
+def build_answers_tool(workspace):
+    def build_answers() -> str:
+        """Build the dbt project in output/dbt (models and tests), and write output/answers.json from its
+        answers model. Returns what failed, or the answers."""
+        dbt = str(Path(sys.executable).with_name("dbt"))
+        where = ["--project-dir", "output/dbt", "--profiles-dir", "output/dbt"]
+        build = subprocess.run([dbt, "build", *where, "--quiet"], cwd=workspace, capture_output=True, text=True, timeout=600)
+        if build.returncode != 0:
+            lines = [ln for ln in (build.stdout + build.stderr).splitlines() if any(w in ln for w in ("ERROR", "FAIL", "Error", "error", "rror in"))]
+            return "dbt build failed:\n" + "\n".join(lines[-25:])[-3000:]
+        show = subprocess.run([dbt, "show", "--select", "answers", "--output", "json", "--limit", "100000", "--quiet", *where],
+                              cwd=workspace, capture_output=True, text=True, timeout=600)
+        rows = json.loads(show.stdout)["show"]
+        found = {}
+        for r in rows:
+            if r.get("key") in (None, ""):
+                found[str(r["question"])] = r["value"]
+            else:
+                found.setdefault(str(r["question"]), {})[str(r["key"])] = r["value"]
+        (workspace / "output" / "answers.json").write_text(json.dumps(found, indent=2))
+        return "dbt build passed. output/answers.json:\n" + json.dumps(found)[:3000]
+    return build_answers
+
+
+def model_catalog(workspace) -> str:
+    """The core models of the project with their columns, from its own yml: one place to keep them."""
+    import yaml
+
+    models = yaml.safe_load((workspace / "output" / "dbt" / "models" / "core" / "_core.yml").read_text())["models"]
+    return "\n".join(f"- {m['name']}: {' '.join(m.get('description', '').split())}\n  columns: "
+                     f"{', '.join(c['name'] for c in m.get('columns', []))}" for m in models)
+
+
 def build(workspace):
+    workspace = with_dbt_project(workspace)
     return base_agent(
-        with_dbt_project(workspace),
-        # Who the agent is and what to check before answering, then the city's rules from agents/rules.md,
-        # which intake and review read too.
-        instructions=(HERE / "instructions.md").read_text() + "\n\n" + (HERE.parent / "rules.md").read_text(),
+        workspace,
+        # Who the agent is and what to check, the models it can select from, then the city's rules from
+        # agents/rules.md, which intake and review read too.
+        instructions="\n\n".join([(HERE / "instructions.md").read_text(),
+                                   "## The models in output/dbt\n\n" + model_catalog(workspace),
+                                   (HERE.parent / "rules.md").read_text()]),
         # skills=[HERE / "skills" / "leuven-data"],    # a folder with a SKILL.md (name + description on top)
-        tools=[check_answers_tool(workspace)],           # functions, Agno toolkits or MCP servers (docs)
+        tools=[build_answers_tool(workspace), check_answers_tool(workspace)],  # functions, Agno toolkits or MCP servers
         # effort="low",                                  # let the model reason first: low, medium or high
         # max_tool_calls=40,                             # the run stops after this many tool calls
     )
