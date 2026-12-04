@@ -1,0 +1,11 @@
+id: line-08-snelste-groei
+stage: line
+question: Hoeveel procent groeiden de drie snelst groeiende buurten van Leuven (de eerste, de tweede en de derde) tussen 1 januari 2023 en 1 januari 2024?
+answer: eerste 25.7062 (Leuven Vaart), tweede 24.4444 (Leuven Kliniek), derde 9.0610 (Wilsele Mechelse Poort), growth in %. Residents are Statbel plus student rooms in both years, and a sector needs at least 500 residents in 2023 (without the minimum Naamsestraat-Noord, 488 residents, is third with 12.7; without the rooms Vesalius is second with 9.7).
+tags: [residents, growth]
+grading:
+  type: number
+  values:
+    eerste: 25.7062
+    tweede: 24.4444
+    derde: 9.0610

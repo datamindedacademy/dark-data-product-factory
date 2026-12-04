@@ -1,0 +1,12 @@
+id: intake-10-van-even
+stage: intake
+description: Residents of one neighbourhood in two years. Student rooms are added, studios are not, and the rooms that count depend on the date.
+input:
+  issue: issues/van-even.md
+expected:
+  status: ready
+  questions: [Q1, Q2]
+  mentions:
+    - {id: rooms, any: [koten, kamer, room]}
+    - {id: no_studios, any: [studio]}
+    - {id: date_rule, any: [geregistreerd_sinds, stopgezet_in, registered before, stopped]}

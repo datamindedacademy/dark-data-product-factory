@@ -1,0 +1,11 @@
+id: review-06-studios
+stage: review
+description: Studios are added to the residents. Statbel already counts them, so they are counted twice.
+input:
+  issue: products/buurten/issue.md
+  spec: products/buurten/spec.json
+  work: fixtures/buurten-studios
+expected:
+  verdict: request_changes
+  defects:
+    - {id: studios, any: [studio, type, double, twice]}

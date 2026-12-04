@@ -1,0 +1,219 @@
+version: 2
+
+models:
+  - name: stg_telraam_hours
+    description: One row per Telraam counter per hour, with Telraam's UTC time converted to local time (Europe/Brussels). Counts as published, never scaled up; the night column is left out.
+    columns:
+      - name: segment_id
+        description: The counter.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments: {to: ref('stg_telraam_segments'), field: segment_id}
+      - name: hour_utc
+        description: The start of the hour in UTC, as published.
+        data_tests: [not_null]
+      - name: hour_local
+        description: The start of the hour in local time.
+        data_tests: [not_null]
+      - name: local_date
+        description: The local date of the hour.
+        data_tests: [not_null]
+      - name: local_hour
+        description: The local hour of the day, 0 to 23.
+        data_tests:
+          - not_null
+          - between: {arguments: {min_value: 0, max_value: 23}}
+      - name: uptime
+        description: The share of the hour the camera was really counting. Telraam's data has it slightly above 1 now and then (up to about 1.16); those hours are valid.
+        data_tests:
+          - not_null
+          - between: {arguments: {min_value: 0, max_value: 1.5}}
+      - name: bike
+        description: Bikes counted in the hour.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: car
+        description: Cars counted in the hour.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: heavy
+        description: Heavy vehicles counted in the hour.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: pedestrian
+        description: Pedestrians counted in the hour.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+
+  - name: stg_telraam_segments
+    description: One row per Telraam counter, with its street and deelgemeente. One counter per street.
+    columns:
+      - name: segment_id
+        description: The counter.
+        data_tests: [not_null, unique]
+      - name: street
+        description: The street the counter is in.
+        data_tests: [not_null, unique]
+      - name: deelgemeente
+        description: The part of the municipality the street is in.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments: {values: [Leuven, Heverlee, Kessel-Lo, Wilsele, Wijgmaal]}
+
+  - name: stg_weer
+    description: One row per day, rain and mean temperature in Leuven. Local dates.
+    columns:
+      - name: weather_date
+        description: The day.
+        data_tests: [not_null, unique]
+      - name: rain_mm
+        description: Rain that day in mm.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: temperature_mean_c
+        description: Mean temperature that day in °C.
+        data_tests: [not_null, between: {arguments: {min_value: -30, max_value: 45}}]
+
+  - name: stg_bevolking
+    description: One row per statistical sector per year, Statbel's residents on 1 January. Statbel does not count kot students.
+    columns:
+      - name: year
+        description: The year; the figure is for 1 January of it.
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [2022, 2023, 2024]}}
+      - name: sector_code
+        description: The Statbel sector code (CD_SECTOR), the codes in use until 2024.
+        data_tests: [not_null]
+      - name: sector_name
+        description: The sector's Dutch name.
+        data_tests: [not_null]
+      - name: statbel_residents
+        description: Residents according to Statbel.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: area_km2
+        description: The sector's area in km² (Statbel gives hm²). 0 for the unplaced ZZZZ sector.
+        data_tests: [between: {arguments: {min_value: 0}}]
+      - name: is_unlocated
+        description: True for the sector of people Statbel could not place (code ending in ZZZZ).
+        data_tests: [not_null]
+
+  - name: stg_koten
+    description: One row per registered student room (kamer) or studio.
+    columns:
+      - name: room_id
+        description: The registration.
+        data_tests: [not_null, unique]
+      - name: sector_code
+        description: The sector code (codes in use until 2024).
+        data_tests: [not_null]
+      - name: room_type
+        description: kamer (a room, not in Statbel's figures) or studio (already in Statbel's figures).
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [kamer, studio]}}
+      - name: registered_since
+        description: The year the room was registered.
+        data_tests: [not_null, between: {arguments: {min_value: 1900, max_value: 2030}}]
+      - name: stopped_in
+        description: The year the room stopped, empty when it is still registered.
+        data_tests: [between: {arguments: {min_value: 1900, max_value: 2030}}]
+
+  - name: stg_meldingen
+    description: One row per report to the city, as it came in. Local dates.
+    columns:
+      - name: report_id
+        description: The report.
+        data_tests: [not_null, unique]
+      - name: reported_on
+        description: The day the report came in.
+        data_tests: [not_null]
+      - name: category
+        description: What the report is about (wegdek, graffiti, zwerfvuil, ...).
+        data_tests: [not_null]
+      - name: sector_code
+        description: The sector of the problem.
+        data_tests: [not_null]
+      - name: status
+        description: The state of the report.
+        data_tests: [not_null]
+      - name: solved_on
+        description: The day it was solved, empty when not solved.
+        data_tests: [between: {arguments: {min_value: "date '2024-01-01'", max_value: "date '2026-12-31'"}}]
+      - name: channel
+        description: How it came in. wijkploeg is the city's own crew, not a resident.
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [app, telefoon, website, wijkploeg]}}
+
+  - name: stg_parking_hours
+    description: One row per parking per hour, the free places, with the feed's UTC time converted to local time.
+    columns:
+      - name: parking_id
+        description: The parking.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_parkings'), field: parking_id}}
+      - name: hour_utc
+        description: The hour in UTC, as published.
+        data_tests: [not_null]
+      - name: hour_local
+        description: The hour in local time.
+        data_tests: [not_null]
+      - name: local_date
+        description: The local date.
+        data_tests: [not_null]
+      - name: local_hour
+        description: The local hour of the day, 0 to 23.
+        data_tests: [not_null, between: {arguments: {min_value: 0, max_value: 23}}]
+      - name: free_places
+        description: Free places at that hour (not cars).
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+
+  - name: stg_parking_capacity
+    description: One row per parking per capacity change.
+    columns:
+      - name: parking_id
+        description: The parking.
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_parkings'), field: parking_id}}
+      - name: valid_from
+        description: The day this capacity starts.
+        data_tests: [not_null]
+      - name: capacity
+        description: The number of places from valid_from on.
+        data_tests: [not_null, between: {arguments: {min_value: 1}}]
+
+  - name: stg_parkings
+    description: One row per parking, its name. current_capacity is only today's capacity.
+    columns:
+      - name: parking_id
+        description: The parking.
+        data_tests: [not_null, unique]
+      - name: parking_name
+        description: Its name (Ladeuze, Bruul, ...).
+        data_tests: [not_null, unique]
+      - name: current_capacity
+        description: Today's capacity. Never use it for a past day.
+        data_tests: [not_null, between: {arguments: {min_value: 1}}]
+
+  - name: stg_cars_households
+    description: One row per statistical sector per year (2022 and 2025), households and cars. Most sectors got a new code in 2025, so compare 2025 with earlier years for the whole city only (fct_city_cars), never per sector.
+    columns:
+      - name: year
+        description: The year of the figures.
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [2022, 2025]}}
+      - name: sector_code
+        description: The sector code, in the code system of that year.
+        data_tests: [not_null]
+      - name: sector_code_system
+        description: "until_2024 (the codes of the population and room tables) or from_2025 (the 2025 codes: most sectors were recoded or split, only some kept their old code)."
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [until_2024, from_2025]}}
+      - name: households
+        description: Households in the sector.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]
+      - name: cars
+        description: Cars in the sector.
+        data_tests: [not_null, between: {arguments: {min_value: 0}}]

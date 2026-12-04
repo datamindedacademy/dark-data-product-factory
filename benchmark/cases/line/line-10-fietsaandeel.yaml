@@ -1,0 +1,10 @@
+id: line-10-fietsaandeel
+stage: line
+question: Welk deel van het verkeer (fietsen, auto's en vrachtwagens samen) was fiets in 2025, in de Broekstraat en in de Gemeentestraat?
+answer: Broekstraat 0.5634 and Gemeentestraat 0.1717, the share of bike in bike + car + heavy over all hours of 2025 (hours with an uptime of at least 0.5). The request names no hours, so no 7 to 19 window and no complete-day rule (with them Broekstraat is 0.5395 and Gemeentestraat 0.1637).
+tags: [telraam]
+grading:
+  type: number
+  values:
+    Broekstraat: 0.5634
+    Gemeentestraat: 0.1717

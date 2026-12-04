@@ -12,8 +12,8 @@ get from you. If the spec doesn't name a rule, implement won't apply it.
 1. **Instructions.** Tell it what a good spec has: which table, which filter, which window, which
    rule, and what to do when a word in the question is vague ("a working day", "full", "residents").
 2. **A skill with the city's rules.** Watch the videos, write down every rule in your own words,
-   and put them in `skills/leuven-rules/SKILL.md`. One rule per paragraph, with the words a request
-   uses for it. Implement and review can load the same folder.
+   and put them in `agents/rules.md`. One rule per paragraph, with the words a request
+   uses for it. Intake and review both read that file.
 3. **A tool.** `list_tables` in `agent.py` shows the data in one call. A tool that returns the
    columns and a few rows of one table saves turns too.
 4. **Reasoning** (`effort="low"`). Helps when a question has several traps at once. Costs tokens.

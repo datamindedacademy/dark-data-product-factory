@@ -1,0 +1,10 @@
+id: line-06-telraam-voetgangers
+stage: line
+question: Hoeveel voetgangers passeren er gemiddeld op een gewone werkdag in 2024 tussen 7 en 19 uur in de Tiensevest, op een droge dag en op een regendag?
+answer: droog 272.526 and regen 363.5822 pedestrians per day (55 dry and 99 rainy days). Counter times are UTC, hours with an uptime below 0.5 are dropped, a day counts only when all 12 hours of the window are there, the 2024 public holidays are left out (1 April, 9 May and 20 May move), dry is exactly 0 mm and rainy at least 1 mm.
+tags: [telraam, weer]
+grading:
+  type: number
+  values:
+    droog: 272.526
+    regen: 363.5822

@@ -1,11 +1,14 @@
 """Intake: turns the request into a spec that says how to answer each question."""
 
+import sys
 from pathlib import Path
 
 from factory.agent import base_agent
 from factory.contracts import json_schema
 
 HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent))  # agents/, for the shared dbt_tools
+import dbt_tools  # noqa: E402
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/spec.json.
 TASK = f"""Read the request in input/issue.md. Write output/spec.json in this format:
@@ -19,23 +22,34 @@ Set "status" to "ready" when the data can answer every question."""
 # --- Your levers. Uncomment one, run the benchmark, keep it if the score goes up. ---------------
 
 # A tool is a plain Python function: its name, arguments and docstring are what the model sees.
-# This one gives an overview of the data in one call. It needs the workspace, so it is made inside
-# a function that gets it.
-# def list_tables_tool(workspace):
-#     def list_tables() -> str:
-#         """List the tables in data/ with their columns."""
-#         return "\n".join(f"{f.stem}: {f.open().readline().strip()}" for f in sorted((workspace / "data").glob("*.csv")))
-#     return list_tables
+# This one gives an overview of the data in one call: the tables with their row counts and the
+# columns as run_sql sees them (the CSV files differ in delimiter and some start with a BOM). It
+# needs the workspace, so it is made inside a function that gets it.
+def list_tables_tool(workspace):
+    def list_tables() -> str:
+        """List the tables in data/ with their number of rows and their columns with types.
+        Every table is also a table in run_sql."""
+        import duckdb
+
+        con = duckdb.connect()
+        lines = []
+        for f in sorted((workspace / "data").glob("*.csv")):
+            src = f"read_csv_auto('{f}')"
+            rows = con.execute(f"select count(*) from {src}").fetchone()[0]
+            cols = ", ".join(f"{name} {kind}" for name, kind, *_ in con.execute(f"describe select * from {src}").fetchall())
+            lines.append(f"{f.stem} ({rows} rows): {cols}")
+        return "\n".join(lines)
+    return list_tables
 
 
 def build(workspace):
+    dbt_tools.prepare(workspace)  # copies agents/dbt to output/dbt and builds it
     return base_agent(
         workspace,
-        # Who the agent is and how it works. The city's rules from the interviews could go here,
-        # or in a skill so implement and review can share them.
-        instructions=(HERE / "instructions.md").read_text(),
+        # Who the agent is and how it works, then the city's rules from agents/rules.md, which review reads too.
+        instructions=(HERE / "instructions.md").read_text() + "\n\n" + (HERE.parent / "rules.md").read_text(),
         # skills=[HERE / "skills" / "leuven-rules"],   # a folder with a SKILL.md (name + description on top)
-        # tools=[list_tables_tool(workspace)],           # functions or Agno toolkits
+        tools=[list_tables_tool(workspace), dbt_tools.list_models_tool(workspace), dbt_tools.query_models_tool(workspace)],  # functions or Agno toolkits
         # effort="low",                                  # let the model reason first: low, medium or high
         # max_tool_calls=40,                             # the run stops after this many tool calls
     )

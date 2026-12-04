@@ -1,0 +1,10 @@
+id: line-09-auto-per-huishouden
+stage: line
+question: Hoeveel auto's had een huishouden in Leuven gemiddeld in 2022 en in 2025?
+answer: 2022 0.7157 and 2025 0.6821 cars per household, for the whole city (cars over households, all sectors added up). The 2025 table has new sector codes and does not join to the older ones, so the comparison only works for the whole city.
+tags: [residents, auto]
+grading:
+  type: number
+  values:
+    "2022": 0.7157
+    "2025": 0.6821

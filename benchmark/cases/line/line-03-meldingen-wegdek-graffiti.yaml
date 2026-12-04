@@ -1,0 +1,10 @@
+id: line-03-meldingen-wegdek-graffiti
+stage: line
+question: Hoeveel verschillende problemen met het wegdek en hoeveel met graffiti hebben inwoners in 2025 gemeld?
+answer: wegdek 522, graffiti 326. Wijkploeg is the city's own crew, so it is left out. A report is a repeat when an earlier resident report of the same category in the same sector came in at most 3 days before, and only the first counts (all rows give wegdek 724 and graffiti 428, without wijkploeg 596 and 359).
+tags: [meldingen]
+grading:
+  type: number
+  values:
+    wegdek: 522
+    graffiti: 326

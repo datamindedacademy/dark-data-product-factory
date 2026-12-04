@@ -1,0 +1,20 @@
+{
+  "status": "ready",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Hoeveel verschillende problemen met het wegdek en hoeveel met graffiti hebben inwoners in 2025 gemeld?",
+      "answer_format": "map categorie -> count",
+      "definition": "From meldingen (one row per report: gemeld_op, categorie, CD_SECTOR, kanaal, opgelost_op). Reports of categories wegdek and graffiti that came in during 2025. Count the problems per category."
+    },
+    {
+      "id": "Q2",
+      "question": "Hoeveel werkdagen duurde het gemiddeld om een melding over fietspaden en een melding over graffiti op te lossen, voor meldingen van inwoners die in juli 2025 binnenkwamen?",
+      "answer_format": "map categorie -> mean working days",
+      "definition": "From meldingen (one row per report: gemeld_op, categorie, CD_SECTOR, kanaal, opgelost_op). Reports of categories fietspad and graffiti that came in during July 2025 and have been solved. Mean number of working days from gemeld_op to opgelost_op, per category."
+    }
+  ],
+  "assumptions": [],
+  "open_questions": [],
+  "reason": ""
+}
