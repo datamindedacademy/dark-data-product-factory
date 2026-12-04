@@ -1,10 +1,13 @@
 """Implement: answers the questions of the spec from the data."""
 
+import sys
 from pathlib import Path
 
 from factory.agent import base_agent
 
 HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent / "shared"))  # agents/shared: code every station shares
+from leuven_calendar import calendar_tools  # noqa: E402
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/answers.json.
 TASK = """Answer the questions in input/spec.json from the data in data/.
@@ -40,8 +43,8 @@ def build(workspace):
         # Who the agent is and how it works: which tables to trust, how to join them, what to check
         # before answering (is every day counted once? do the totals add up?).
         instructions=(HERE / "instructions.md").read_text(),
-        # skills=[HERE / "skills" / "leuven-data"],    # a folder with a SKILL.md (name + description on top)
-        # tools=[check_answers_tool(workspace), docs],     # functions, Agno toolkits or MCP servers
+        skills=[HERE.parent / "skills" / "leuven-calendar"],  # shared: how Leuven counts days
+        tools=calendar_tools(workspace),                 # check_date, resolution_days, write_calendar
         # effort="low",                                  # let the model reason first: low, medium or high
         # max_tool_calls=40,                             # the run stops after this many tool calls
     )
