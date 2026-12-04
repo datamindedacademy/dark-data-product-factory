@@ -13,8 +13,7 @@ unit_tests:
     given:
       - input: ref('holidays')
         rows:
-          - {holiday_date: 2025-07-11, holiday_name: Feestdag van de Vlaamse Gemeenschap, scope: crew}
-          - {holiday_date: 2025-07-21, holiday_name: Nationale feestdag, scope: public}
+          - {holiday_date: 2025-07-21, holiday_name: Nationale feestdag}
       - input: ref('stg_weer')
         rows:
           - {weather_date: 2025-07-09, rain_mm: 0.0, temperature_mean_c: 20}

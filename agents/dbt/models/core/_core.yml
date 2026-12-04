@@ -49,11 +49,11 @@ models:
 
   - name: fct_telraam_hours
     description: >
-      One row per Telraam counter per hour in local time, with its street, deelgemeente and the day
-      rules. Leave hours with is_valid false out of every sum, mean and share. A share over a period
-      that names no hours (welk deel van het verkeer) uses every valid hour. For counts per day over a
-      window of hours, use the macro telraam_complete_days(hour_from, hour_to), which applies the
-      complete-day rule.
+      One row per Telraam counter per hour in local time, with its street and deelgemeente. Leave
+      hours with is_valid false out of every sum, mean and share. A share over a period that names no
+      hours (welk deel van het verkeer) uses every valid hour. For counts per day over a window of
+      hours, use the macro telraam_complete_days(hour_from, hour_to), which applies the complete-day
+      rule. For working days and rain, join dim_date (or day_rules(...)) on local_date.
     columns:
       - name: segment_id
         description: The counter.
@@ -84,7 +84,7 @@ models:
         description: The share of the hour the camera was counting (now and then slightly above 1 in Telraam's data).
         data_tests: [not_null, between: {arguments: {min_value: 0, max_value: 1.5}}]
       - name: is_valid
-        description: uptime of 0.5 or more.
+        description: uptime of at least telraam_min_uptime (the city's rule, 0.5).
         data_tests: [not_null]
       - name: bike
         description: Bikes in the hour.
@@ -98,13 +98,6 @@ models:
       - name: pedestrian
         description: Pedestrians in the hour.
         data_tests: [not_null, between: {arguments: {min_value: 0}}]
-      - name: is_working_day
-        description: The local date is a working day (dim_date).
-        data_tests: [not_null]
-      - name: rain_class
-        description: regen, droog or empty for the local date (dim_date).
-        data_tests:
-          - accepted_values: {arguments: {values: [regen, droog]}}
 
   - name: fct_residents
     description: >

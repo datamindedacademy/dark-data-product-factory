@@ -5,8 +5,10 @@ The city's rules as tested models. This folder is a template: the line copies it
 organisers rebuild it for the governance points
 ([the contract](../../docs/capstone-day.md#the-dbt-project-your-line-delivers)).
 
-> **Status.** The agents do not use this project yet: they still read `agents/rules.md`. Wiring it
-> in (copy in `build()`, intake names models, implement writes `answers.sql`) is the next step.
+> **How the agents use it.** Every station's `build()` calls `agents/dbt_tools.py` `prepare()`: it
+> copies this folder to `output/dbt` and builds the models once. Tools: `list_models` (rules, macros,
+> models), `query_models` (SQL on the models, jinja allowed), and for implement `build_answers`
+> (builds `answers.sql`, writes `answers.json`). `agents/rules.md` is still in the prompts too.
 
 ## Run it
 
@@ -31,7 +33,7 @@ dbt build --project-dir output/dbt --profiles-dir output/dbt
 | Working day = Mon-Fri minus public holidays | `dim_date.is_working_day` | unit test `working_days_crew_day_and_rain_classes`, `assert_working_days_follow_the_rules`, `assert_ten_public_holidays_every_year` |
 | 11 July is off for the crews only (solve times) | `dim_date.is_crew_working_day` | the same unit test and data test |
 | Rainy = at least 1 mm, dry = exactly 0 mm, in between neither | `dim_date.rain_class` | the same unit test, `assert_rain_classes_follow_the_thresholds` |
-| Telraam hours with uptime below 0.5 are left out | `stg_telraam_hours.is_valid` | `assert_telraam_complete_days_rule` |
+| Telraam hours with uptime below 0.5 are left out | `fct_telraam_hours.is_valid` | `assert_telraam_complete_days_rule` |
 | Telraam counts are never scaled up, night is not bikes or cars | `stg_telraam_hours` (counts as published, no `night`) | column tests |
 | A window of hours counts complete days only, no zero for a gap | macro `telraam_complete_days` | `assert_telraam_complete_days_rule` |
 | Neighbourhood = statistical sector; ZZZZ is not one, but is in city totals | `fct_residents.is_neighbourhood`, `fct_city_residents` | `assert_only_unplaced_sector_is_not_a_neighbourhood`, `assert_city_residents_add_up` |
@@ -56,11 +58,11 @@ when the data cannot answer.
 
 ```
 sources.yml          the CSV files in data/, read with their own delimiter and decimal settings
-seeds/holidays.csv   Belgian public holidays and the crews' 11 July, 2023-2026
+seeds/holidays.csv   Belgian public holidays, 2023-2026 (the crews' 11 July is the var crew_days_off)
 models/staging/      one model per CSV: names, types, UTC to local time. No rules.
 models/core/         the city's rules, each in exactly one model:
   dim_date                    working day, crew working day, rain class per day
-  fct_telraam_hours           counter hours in local time, valid flag, day rules
+  fct_telraam_hours           counter hours in local time, valid flag (join dim_date for day rules)
   fct_residents               residents per sector per year (Statbel + rooms)
   fct_city_residents          residents of the whole city per year
   fct_neighbourhood_growth    growth per sector per pair of years, 500-resident ranking
@@ -69,7 +71,11 @@ models/core/         the city's rules, each in exactly one model:
   int_parking_hours_flagged   every parking hour with the frozen-feed flag
   fct_parking_hours           usable parking hours, occupancy on that day's capacity, full
   fct_city_cars               cars per household for the whole city, 2022 and 2025
-macros/telraam_complete_days(hour_from, hour_to)   complete counter-days for a window of hours
+macros/rules/        every rule as a macro whose defaults are the city's rules (vars in
+                     dbt_project.yml); each core model above is its macro called with no arguments:
+  day_rules(...)  telraam_hours(...)  telraam_complete_days(hour_from, hour_to, ...)
+  residents(...)  neighbourhood_growth(...)  reports_flagged(...)  resident_reports(...)
+  parking_hours_flagged(...)  parking_hours(...)
 models/answers.sql   the answers to the request: rewritten by implement every time
 ```
 
@@ -82,8 +88,17 @@ the tested models behind the answers. For example, bikes per working day between
 ```sql
 select 'Q1' as question, '' as key, avg(bike) as value
 from {{ telraam_complete_days(7, 19) }} as days
+inner join {{ ref('dim_date') }} as dim_date on dim_date.calendar_date = days.local_date
 where street = 'Gemeentestraat' and year(local_date) = 2025 and is_working_day
 ```
+
+## A rule the request defines itself
+
+Pass the request's value to the macro, for that question only; the other questions keep the city's
+rule. "Rainy from 0.5 mm" is `{{ day_rules(rain_min_mm=0.5) }}` in place of `ref('dim_date')`;
+"include studios" is `{{ residents(student_room_types=['kamer', 'studio']) }}`. Never change a
+model or a var for one request. `tests/requested_rules/` checks that every argument works and that
+a changed rule changes nothing else.
 
 ## Tests
 

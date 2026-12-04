@@ -1,45 +1,41 @@
-holiday_date,holiday_name,scope
-2023-01-01,Nieuwjaar,public
-2023-04-10,Paasmaandag,public
-2023-05-01,Dag van de Arbeid,public
-2023-05-18,O.L.H. Hemelvaart,public
-2023-05-29,Pinkstermaandag,public
-2023-07-21,Nationale feestdag,public
-2023-08-15,O.L.V. Hemelvaart,public
-2023-11-01,Allerheiligen,public
-2023-11-11,Wapenstilstand,public
-2023-12-25,Kerstmis,public
-2024-01-01,Nieuwjaar,public
-2024-04-01,Paasmaandag,public
-2024-05-01,Dag van de Arbeid,public
-2024-05-09,O.L.H. Hemelvaart,public
-2024-05-20,Pinkstermaandag,public
-2024-07-21,Nationale feestdag,public
-2024-08-15,O.L.V. Hemelvaart,public
-2024-11-01,Allerheiligen,public
-2024-11-11,Wapenstilstand,public
-2024-12-25,Kerstmis,public
-2025-01-01,Nieuwjaar,public
-2025-04-21,Paasmaandag,public
-2025-05-01,Dag van de Arbeid,public
-2025-05-29,O.L.H. Hemelvaart,public
-2025-06-09,Pinkstermaandag,public
-2025-07-21,Nationale feestdag,public
-2025-08-15,O.L.V. Hemelvaart,public
-2025-11-01,Allerheiligen,public
-2025-11-11,Wapenstilstand,public
-2025-12-25,Kerstmis,public
-2026-01-01,Nieuwjaar,public
-2026-04-06,Paasmaandag,public
-2026-05-01,Dag van de Arbeid,public
-2026-05-14,O.L.H. Hemelvaart,public
-2026-05-25,Pinkstermaandag,public
-2026-07-21,Nationale feestdag,public
-2026-08-15,O.L.V. Hemelvaart,public
-2026-11-01,Allerheiligen,public
-2026-11-11,Wapenstilstand,public
-2026-12-25,Kerstmis,public
-2023-07-11,Feestdag van de Vlaamse Gemeenschap,crew
-2024-07-11,Feestdag van de Vlaamse Gemeenschap,crew
-2025-07-11,Feestdag van de Vlaamse Gemeenschap,crew
-2026-07-11,Feestdag van de Vlaamse Gemeenschap,crew
+holiday_date,holiday_name
+2023-01-01,Nieuwjaar
+2023-04-10,Paasmaandag
+2023-05-01,Dag van de Arbeid
+2023-05-18,O.L.H. Hemelvaart
+2023-05-29,Pinkstermaandag
+2023-07-21,Nationale feestdag
+2023-08-15,O.L.V. Hemelvaart
+2023-11-01,Allerheiligen
+2023-11-11,Wapenstilstand
+2023-12-25,Kerstmis
+2024-01-01,Nieuwjaar
+2024-04-01,Paasmaandag
+2024-05-01,Dag van de Arbeid
+2024-05-09,O.L.H. Hemelvaart
+2024-05-20,Pinkstermaandag
+2024-07-21,Nationale feestdag
+2024-08-15,O.L.V. Hemelvaart
+2024-11-01,Allerheiligen
+2024-11-11,Wapenstilstand
+2024-12-25,Kerstmis
+2025-01-01,Nieuwjaar
+2025-04-21,Paasmaandag
+2025-05-01,Dag van de Arbeid
+2025-05-29,O.L.H. Hemelvaart
+2025-06-09,Pinkstermaandag
+2025-07-21,Nationale feestdag
+2025-08-15,O.L.V. Hemelvaart
+2025-11-01,Allerheiligen
+2025-11-11,Wapenstilstand
+2025-12-25,Kerstmis
+2026-01-01,Nieuwjaar
+2026-04-06,Paasmaandag
+2026-05-01,Dag van de Arbeid
+2026-05-14,O.L.H. Hemelvaart
+2026-05-25,Pinkstermaandag
+2026-07-21,Nationale feestdag
+2026-08-15,O.L.V. Hemelvaart
+2026-11-01,Allerheiligen
+2026-11-11,Wapenstilstand
+2026-12-25,Kerstmis

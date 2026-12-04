@@ -3,21 +3,13 @@ version: 2
 seeds:
   - name: holidays
     description: >
-      Days off in Leuven, 2023 to 2026. scope 'public' is a Belgian public holiday (wettelijke
-      feestdag): not a working day for any question. scope 'crew' is 11 July, the Flemish holiday:
-      the city's crews are off, so it is not a working day for solve times of reports only, and a
-      normal working day for every other question.
+      The ten Belgian public holidays (wettelijke feestdagen) of 2023 to 2026. They are not working
+      days unless a request says so (exclude_public_holidays). The crews' day off on 11 July is the
+      rule crew_days_off, not a row here.
     columns:
       - name: holiday_date
-        description: The day off.
+        description: The holiday.
         data_tests: [not_null, unique]
       - name: holiday_name
         description: Its Dutch name.
         data_tests: [not_null]
-      - name: scope
-        description: public (a day off for everyone) or crew (a day off for the city's crews only).
-        data_tests:
-          - not_null
-          - accepted_values:
-              arguments:
-                values: [public, crew]

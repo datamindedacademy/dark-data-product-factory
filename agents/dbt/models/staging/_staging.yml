@@ -29,9 +29,6 @@ models:
         data_tests:
           - not_null
           - between: {arguments: {min_value: 0, max_value: 1.5}}
-      - name: is_valid
-        description: True when uptime is 0.5 or more. Leave other hours out.
-        data_tests: [not_null]
       - name: bike
         description: Bikes counted in the hour.
         data_tests: [not_null, between: {arguments: {min_value: 0}}]
