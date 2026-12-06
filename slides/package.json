@@ -6,9 +6,7 @@
     "dev": "slidev slides.md --open",
     "build": "slidev build slides.md",
     "pdf": "slidev export slides.md --output capstone.pdf --timeout 60000",
-    "pptx": "slidev export slides.md --format pptx --output capstone.pptx --timeout 60000",
-    "results": "slidev results.md --open",
-    "results:pdf": "slidev export results.md --output results.pdf --timeout 60000"
+    "pptx": "slidev export slides.md --format pptx --output capstone.pptx --timeout 60000"
   },
   "devDependencies": {
     "@iconify-json/mdi": "^1.2.3",

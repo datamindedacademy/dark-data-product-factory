@@ -105,10 +105,11 @@ questions during the final, so a factory that stops on an ambiguous request scor
 final also asks about things the practice requests hardly touch, which means a factory that has
 memorised three known requests won't get far; it has to know how the city's data works.
 
-**The jury prize.** Apart from the 100 points, the facilitators give one prize for the most
-original factory. They score each team from 1 to 5 on three things during its story: is the idea
-one no other team had, did it change how the line works and not only the instructions, and can
-the team show what it did with a number or a trace.
+**The jury.** On top of the 100 points, the facilitators give up to 10. They score each team
+from 1 to 5 on three things during its story: is the idea one no other team had, did it change
+how the line works and not only the instructions, and can the team show what it did with a number
+or a trace. The 15 is scaled to 10, so the total is out of 110. The Most Original Factory award
+goes to the team with the highest score on the first of the three.
 
 ### The formula
 
@@ -155,7 +156,7 @@ For the governance points the project has to do three things.
 | Second half | **More agents** | The same loop on other agents, or a new station. Now and then, run the whole line on a practice request and score it. |
 | End | **Freeze** | Open a pull request from your fork to the organisers' repository. Title: your team name in capitals. Its head commit is what runs. |
 | End | **Final** (45') | The organisers open the request and start the pipeline for every team. You prepare a three-minute story. |
-| End | **Results and retro** | Leaderboard. Per team: the change that mattered most, and one thing that did not work. Then the jury prize. |
+| End | **Results and retro** | Leaderboard. Per team: the change that mattered most, and one thing that did not work. Then the awards. |
 
 ### Notes
 
